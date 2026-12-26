@@ -2,9 +2,6 @@ package com.ian.dailyques
 
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeEffect
-import dev.chrisbanes.haze.hazeSource
 import android.widget.Toast
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
@@ -40,16 +37,12 @@ fun Bar(nilai: Float) {
 fun Game(store: QuestStore, ubah: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val menu = listOf("🏠" to "Quest", "🗓️" to "Kalender", "📊" to "Rekap")
-    val haze = remember { HazeState() }
     val latar = MaterialTheme.colorScheme.background
     val kaca = MaterialTheme.colorScheme.surfaceVariant
     Box(Modifier.fillMaxSize()) {
         Scaffold(bottomBar = {
             Surface(Modifier.navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp).clip(CircleShape)
-                .hazeEffect(state = haze) {
-                    backgroundColor = latar
-                    blurRadius = 20.dp
-                }.background(kaca.copy(alpha = 0.6f)),
+                .background(kaca.copy(alpha = 0.92f)),
                 color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface) {
                 NavigationBar(containerColor = Color.Transparent, windowInsets = WindowInsets(0)) {
                     menu.forEachIndexed { i, (ikon, nama) ->
@@ -60,7 +53,7 @@ fun Game(store: QuestStore, ubah: () -> Unit) {
             }
         }) { jarak ->
             key(tab) {
-                Column(Modifier.fillMaxSize().hazeSource(haze).background(latar).verticalScroll(rememberScrollState())
+                Column(Modifier.fillMaxSize().background(latar).verticalScroll(rememberScrollState())
                     .padding(jarak).padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     when {
