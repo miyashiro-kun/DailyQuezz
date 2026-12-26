@@ -20,6 +20,8 @@ object Model {
         val mem = ActivityManager.MemoryInfo()
         c.getSystemService(ActivityManager::class.java).getMemoryInfo(mem)
         return when {
+            // LiteRT-LM hanya menyediakan pustaka 64-bit.
+            android.os.Build.SUPPORTED_64_BIT_ABIS.isEmpty() -> "HP 32-bit belum didukung."
             mem.totalMem < 5_500_000_000L -> "RAM HP kurang (perlu sekitar 6 GB)."
             folder(c).usableSpace < 3_500_000_000L -> "Ruang kosong kurang (perlu 3,5 GB)."
             else -> null

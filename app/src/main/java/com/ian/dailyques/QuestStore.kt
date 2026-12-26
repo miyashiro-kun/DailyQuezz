@@ -1,12 +1,10 @@
 package com.ian.dailyques
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import javax.inject.Inject
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -25,7 +23,7 @@ data class Template(val tujuan: String, val judul: String, val stat: String, val
 
 val STATS = listOf("disiplin", "fokus", "percaya diri", "kesehatan")
 
-class QuestStore @Inject constructor(@ApplicationContext private val context: Context) {
+class QuestStore(private val context: Context) {
     private val p = Prefs(context)
 
     val hasProfile get() = p.contains("usia")

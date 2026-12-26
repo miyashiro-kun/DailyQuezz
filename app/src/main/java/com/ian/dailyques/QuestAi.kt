@@ -1,12 +1,13 @@
 package com.ian.dailyques
 
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import com.google.mlkit.genai.common.DownloadStatus
-import com.google.mlkit.genai.common.FeatureStatus
-import com.google.mlkit.genai.prompt.Generation
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -14,79 +15,77 @@ private val BAHAYA = listOf("bunuh diri", "ingin mati", "mau mati", "akhiri hidu
 
 // Keluaran model tidak dipercaya begitu saja: format, stat, panjang, dan jumlah diperiksa.
 private fun urai(teks: String): List<Quest> = teks.lines().mapNotNull { baris ->
-    val bagian = baris.split("|").map { it.trim() }
+    val bagian = baris.replace("**", "").split("|").map { it.trim() }
     if (bagian.size != 2) return@mapNotNull null
     val judul = bagian[0].trimStart('-', '*', ' ', '1', '2', '3', '.', ')')
-    val stat = bagian[1].lowercase()
+    val stat = bagian[1].lowercase().trimEnd('.')
     if (judul.length in 5..80 && stat in STATS) Quest(judul, stat, 10, kategori = "ai") else null
 }.take(3)
 
 @Composable
-fun QuestAi(store: QuestStore, ubah: () -> Unit) {
-    val model = remember { Generation.getClient() }
-    DisposableEffect(Unit) { onDispose { model.close() } }
+fun QuestAi(store: QuestStore, keAtur: () -> Unit, ubah: () -> Unit) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var status by remember { mutableStateOf<Int?>(null) }
+    var siap by remember { mutableStateOf(false) }
+    var buka by remember { mutableStateOf(false) }
     var cerita by remember { mutableStateOf("") }
     var usul by remember { mutableStateOf(emptyList<Quest>()) }
     var pesan by remember { mutableStateOf("") }
     var sibuk by remember { mutableStateOf(false) }
 
-    fun jalankan(aksi: suspend () -> Unit) {
-        sibuk = true
-        scope.launch {
-            try { aksi() }
-            catch (e: CancellationException) { throw e }
-            catch (e: Exception) { pesan = "AI belum bisa dipakai, coba lagi nanti." }
-            finally { sibuk = false }
-        }
-    }
     LaunchedEffect(Unit) {
-        status = try { model.checkStatus() } catch (e: CancellationException) { throw e }
-            catch (e: Exception) { FeatureStatus.UNAVAILABLE }
+        Model.kemajuan(context) // memindahkan unduhan yang sudah selesai
+        siap = Model.file(context).exists()
     }
 
-    Text("Quest dari ceritamu (AI offline)", style = MaterialTheme.typography.titleMedium)
-    when {
-        store.sudahPakaiAi -> Text("Quest AI hari ini sudah ditambahkan.")
-        status == null -> Text("Memeriksa dukungan AI...")
-        status == FeatureStatus.UNAVAILABLE -> Text("HP ini belum mendukung. Quest biasa tetap jalan.")
-        status == FeatureStatus.DOWNLOADING -> Text("Model sedang diunduh sistem, cek lagi nanti.")
-        status == FeatureStatus.DOWNLOADABLE -> Button(enabled = !sibuk, onClick = {
-            pesan = "Mengunduh model..."
-            jalankan {
-                model.download().collect {
-                    if (it is DownloadStatus.DownloadCompleted) { status = FeatureStatus.AVAILABLE; pesan = "" }
-                    if (it is DownloadStatus.DownloadFailed) pesan = "Unduhan gagal."
-                }
+    Kartu {
+        KepalaBaris("✨", "Quest dari ceritamu", "Gemma, jalan di HP tanpa internet", Color(0xFF7C3AED))
+        when {
+            store.sudahPakaiAi -> Text("Quest AI hari ini sudah ditambahkan ✓")
+            !siap -> {
+                Text("Unduh model Gemma dulu (sekali saja).")
+                FilledTonalButton(onClick = keAtur) { Text("Buka menu Atur") }
             }
-        }) { Text("Unduh model AI") }
-        else -> {
-            OutlinedTextField(value = cerita, onValueChange = { cerita = it.take(300) }, modifier = Modifier.fillMaxWidth(),
-                label = { Text("Ceritakan harimu") })
-            Button(enabled = !sibuk && cerita.isNotBlank(), onClick = {
-                usul = emptyList()
-                if (BAHAYA.any { it in cerita.lowercase() }) {
-                    pesan = "Kamu tidak harus menghadapinya sendirian. Hubungi orang yang kamu percaya sekarang. Kalau kamu dalam bahaya, telepon 112 atau datang ke IGD terdekat."
-                } else {
-                    pesan = "Menyusun quest..."
-                    val batasan = if (store.tujuan == "fit" && store.terbatas == "ya") "Jangan sarankan olahraga. " else ""
-                    jalankan {
-                        val jawab = model.generateContent(
-                            "Buat 3 quest harian ringan dan aman dalam bahasa Indonesia, masing-masing maksimal 15 menit. " +
-                            "Jangan sarankan diet, puasa, obat, olahraga berat, atau hal berisiko. " + batasan +
-                            "Format tiap baris: judul|stat. Stat hanya salah satu: disiplin, fokus, percaya diri, kesehatan. " +
-                            "Tanpa teks lain. Cerita pengguna: " + cerita)
-                        usul = urai(jawab.candidates.firstOrNull()?.text ?: "")
-                        pesan = if (usul.isEmpty()) "Belum ada quest yang cocok, coba tulis ulang." else "Cek dulu sebelum ditambahkan:"
+            !buka -> FilledTonalButton(onClick = { buka = true }, modifier = Modifier.fillMaxWidth()) {
+                Text("Ceritakan harimu")
+            }
+            else -> {
+                OutlinedTextField(value = cerita, onValueChange = { cerita = it.take(300) },
+                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), minLines = 2,
+                    label = { Text("Ceritakan harimu") })
+                Button(enabled = !sibuk && cerita.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = {
+                    usul = emptyList()
+                    if (BAHAYA.any { it in cerita.lowercase() }) {
+                        pesan = "Kamu tidak harus menghadapinya sendirian. Hubungi orang yang kamu percaya sekarang. Kalau kamu dalam bahaya, telepon 112 atau datang ke IGD terdekat."
+                    } else {
+                        sibuk = true
+                        pesan = "Gemma sedang menyusun quest, bisa sampai satu menit..."
+                        val batasan = if (store.tujuan == "fit" && store.terbatas == "ya") "Jangan sarankan olahraga. " else ""
+                        scope.launch {
+                            try {
+                                usul = urai(Gemma.tanya(context,
+                                    "Buat 3 quest harian ringan dan aman dalam bahasa Indonesia, masing-masing maksimal 15 menit. " +
+                                    "Jangan sarankan diet, puasa, obat, olahraga berat, atau hal berisiko. " + batasan +
+                                    "Format tiap baris: judul|stat. Stat hanya salah satu: disiplin, fokus, percaya diri, kesehatan. " +
+                                    "Tanpa teks lain. Cerita pengguna: " + cerita))
+                                pesan = if (usul.isEmpty()) "Belum ada quest yang cocok, coba tulis ulang." else "Cek dulu sebelum ditambahkan:"
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Throwable) {
+                                pesan = "Gemma gagal jalan. Tutup aplikasi lain, atau hapus lalu unduh ulang modelnya di menu Atur."
+                            } finally {
+                                sibuk = false
+                            }
+                        }
                     }
-                }
-            }) { Text("Buat quest") }
+                }) { Text("Buat quest") }
+            }
         }
-    }
-    if (pesan.isNotEmpty()) Text(pesan)
-    if (usul.isNotEmpty() && !store.sudahPakaiAi) {
-        usul.forEach { Text("• ${it.judul} (${it.stat})") }
-        Button(onClick = { store.tambahQuestAi(usul); ubah() }) { Text("Tambahkan ke hari ini") }
+        if (sibuk) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (pesan.isNotEmpty()) Text(pesan)
+        if (usul.isNotEmpty() && !store.sudahPakaiAi) {
+            usul.forEach { Text("${IKON[it.stat]}  ${it.judul}") }
+            Button(onClick = { store.tambahQuestAi(usul); ubah() }) { Text("Tambahkan ke hari ini") }
+        }
     }
 }

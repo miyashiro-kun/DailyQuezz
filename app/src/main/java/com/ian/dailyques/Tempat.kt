@@ -8,6 +8,10 @@ import android.location.Location
 import android.location.LocationManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
@@ -126,22 +130,39 @@ fun SideQuest(ubah: () -> Unit) {
         izin.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
     }
 
-    Text("Side quest", style = MaterialTheme.typography.titleMedium)
-    if (jumlah >= 2) Text("Jatah side quest hari ini sudah habis.")
-    else if (aktif.isEmpty()) Button(onClick = { minta(false) }) { Text("Cari side quest di sini") }
-    else {
-        val (jenis, stat, judul) = aktif.split("|", limit = 3)
-        Text("${NAMA[jenis]}: $judul (+10 XP $stat)")
-        fun tutup(selesai: Boolean) {
-            if (selesai) db(context).dao().tambah(Log(tanggal = hari, stat = stat, poin = 10))
-            p.edit().putString("side", "").putInt("sideHitung", jumlah + if (selesai) 1 else 0)
-                .putString("sideHitungTgl", hari).apply()
-            aktif = ""
-            if (selesai) { perayaan++; ubah() }
+    val warna = listOf(Color(0xFF0F5E59), Color(0xFF0E7490))
+    KartuGradasi(warna) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Lencana("SIDE QUEST $jumlah/2")
+            if (aktif.isNotEmpty() && jumlah < 2) Lencana("+10 XP", Lime, Arang)
         }
-        Button(onClick = { tutup(true) }) { Text("Selesai") }
-        TextButton(onClick = { tutup(false) }) { Text("Ganti") }
+        val putih = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF0F5E59))
+        val teksPutih = ButtonDefaults.textButtonColors(contentColor = Color.White)
+        if (jumlah >= 2) {
+            Text("🎒", style = MaterialTheme.typography.displaySmall)
+            Text("Jatah hari ini sudah habis", style = MaterialTheme.typography.titleLarge)
+        } else if (aktif.isEmpty()) {
+            Text("🧭", style = MaterialTheme.typography.displaySmall)
+            Text("Ada tantangan di sekitarmu", style = MaterialTheme.typography.titleLarge)
+            Button(onClick = { minta(false) }, modifier = Modifier.fillMaxWidth(), colors = putih) { Text("Cari di sini") }
+        } else {
+            val (jenis, stat, judul) = aktif.split("|", limit = 3)
+            fun tutup(selesai: Boolean) {
+                if (selesai) db(context).dao().tambah(Log(tanggal = hari, stat = stat, poin = 10))
+                p.edit().putString("side", "").putInt("sideHitung", jumlah + if (selesai) 1 else 0)
+                    .putString("sideHitungTgl", hari).apply()
+                aktif = ""
+                if (selesai) { perayaan++; ubah() }
+            }
+            Text(IKON[stat] ?: "🧭", style = MaterialTheme.typography.displaySmall)
+            Text(judul, style = MaterialTheme.typography.titleLarge)
+            Text("${NAMA[jenis]} · $stat", style = MaterialTheme.typography.bodySmall)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = { tutup(true) }, modifier = Modifier.weight(1f), colors = putih) { Text("Selesai") }
+                TextButton(onClick = { tutup(false) }, colors = teksPutih) { Text("Ganti") }
+            }
+        }
+        TextButton(onClick = { minta(true) }, colors = teksPutih) { Text("📍 Jadikan tempat ini rumah") }
+        if (pesan.isNotEmpty()) Text(pesan)
     }
-    TextButton(onClick = { minta(true) }) { Text("Tandai tempat ini sebagai rumah") }
-    if (pesan.isNotEmpty()) Text(pesan)
 }
