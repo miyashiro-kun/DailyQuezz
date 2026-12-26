@@ -48,6 +48,7 @@ fun Game(store: QuestStore, tab: Int, pilihTab: (Int) -> Unit, ubah: () -> Unit)
             }
         }
         Perayaan()
+        PopupQuest(store, { pilihTab(0) }, Modifier.align(Alignment.TopCenter))
     }
 }
 
@@ -96,8 +97,8 @@ private fun Beranda(store: QuestStore, keAtur: () -> Unit, ubah: () -> Unit) {
         (-3..3).forEach { geser ->
             val tgl = hariIni.plusDays(geser.toLong())
             Surface(Modifier.size(40.dp), shape = CircleShape,
-                color = if (geser == 0) Arang else MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = if (geser == 0) Lime else MaterialTheme.colorScheme.onSurface) {
+                color = if (geser == 0) Emas else MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = if (geser == 0) Malam else MaterialTheme.colorScheme.onSurface) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(if (tgl.toString() in aktif) "✓" else "${tgl.dayOfMonth}")
                 }
@@ -134,7 +135,7 @@ private fun KartuQuest(store: QuestStore, q: Quest, total: Int, ubah: () -> Unit
         contentColor = MaterialTheme.colorScheme.onSurface, shadowElevation = 6.dp) {
         Column {
             CompositionLocalProvider(LocalContentColor provides Color.White) {
-                Column(Modifier.fillMaxWidth().background(Brush.linearGradient(warnaStat(q.stat))).padding(18.dp),
+                Column(Modifier.fillMaxWidth().background(warnaStat(q.stat).first()).padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Lencana("QUEST ${store.index + 1}/$total")
@@ -147,7 +148,7 @@ private fun KartuQuest(store: QuestStore, q: Quest, total: Int, ubah: () -> Unit
             }
             Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (q.sensor.isEmpty()) Button(onClick = tuntas, modifier = Modifier.fillMaxWidth().height(52.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Arang, contentColor = Lime)) {
+                    colors = ButtonDefaults.buttonColors(containerColor = Emas, contentColor = Malam)) {
                     Text("Quest selesai")
                 } else key(store.index) { SensorQuest(q.sensor, q.judul, tuntas) }
                 if (q.sensor.isEmpty() && "jalan" in q.judul.lowercase()) key(store.index) { CekLangkah(q.judul, tuntas) }

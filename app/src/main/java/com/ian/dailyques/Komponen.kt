@@ -1,5 +1,8 @@
 package com.ian.dailyques
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,16 +19,20 @@ import androidx.compose.ui.unit.sp
 
 val IKON = mapOf("disiplin" to "🛡️", "fokus" to "🎯", "percaya diri" to "🔥", "kesehatan" to "💚")
 
-fun warnaStat(stat: String): List<Color> = when (stat) {
-    "disiplin" -> listOf(Color(0xFF1E3A8A), Color(0xFF2563EB))
-    "fokus" -> listOf(Color(0xFF4C1D95), Color(0xFF7C3AED))
-    "percaya diri" -> listOf(Color(0xFF9A3412), Color(0xFFDB5A0B))
-    else -> listOf(Color(0xFF14532D), Color(0xFF15803D))
+// Pasangan [latar kartu, warna aksen]. Latarnya panel dengan sedikit semburat aksen.
+fun warnaStat(stat: String): List<Color> {
+    val aksen = when (stat) {
+        "disiplin" -> Color(0xFF6FA8FF)
+        "fokus" -> Ungu
+        "percaya diri" -> Color(0xFFFF9B73)
+        else -> Toska
+    }
+    return listOf(lerp(Panel, aksen, 0.16f), aksen)
 }
 
 @Composable
 fun Kartu(modifier: Modifier = Modifier.fillMaxWidth(), isi: @Composable ColumnScope.() -> Unit) {
-    Surface(modifier, shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceVariant,
+    Surface(modifier, shape = RoundedCornerShape(20.dp), border = BorderStroke(2.dp, Tepi), color = MaterialTheme.colorScheme.surfaceVariant,
         contentColor = MaterialTheme.colorScheme.onSurface) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = isi)
     }
@@ -35,7 +42,8 @@ fun Kartu(modifier: Modifier = Modifier.fillMaxWidth(), isi: @Composable ColumnS
 @Composable
 fun KartuGradasi(warna: List<Color>, modifier: Modifier = Modifier.fillMaxWidth(), isi: @Composable ColumnScope.() -> Unit) {
     CompositionLocalProvider(LocalContentColor provides Color.White) {
-        Column(modifier.clip(RoundedCornerShape(24.dp)).background(Brush.linearGradient(warna)).padding(18.dp),
+        Column(modifier.clip(RoundedCornerShape(20.dp)).background(Panel)
+            .border(2.dp, warna.last(), RoundedCornerShape(20.dp)).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp), content = isi)
     }
 }
@@ -43,7 +51,7 @@ fun KartuGradasi(warna: List<Color>, modifier: Modifier = Modifier.fillMaxWidth(
 @Composable
 fun KepalaBaris(ikon: String, judul: String, info: String, warna: Color) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(warna.copy(alpha = 0.18f)),
+        Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Ungu.copy(alpha = 0.18f)),
             contentAlignment = Alignment.Center) { Text(ikon, fontSize = 22.sp) }
         Column(Modifier.weight(1f)) {
             Text(judul, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)

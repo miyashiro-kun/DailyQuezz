@@ -67,8 +67,8 @@ fun Kalender(store: QuestStore) {
                 val dalam = ChronoUnit.DAYS.between(store.mulai, tgl) in 0..29
                 val n = perHari[tgl.toString()]?.size ?: 0
                 val warna = when {
-                    n >= 4 -> Color(0xFF15803D)
-                    n > 0 -> Color(0xFF65A30D)
+                    n >= 4 -> Color(0xFF6C5CE0)
+                    n > 0 -> Color(0xFF443C8C)
                     dalam && tgl.isBefore(hariIni) -> MaterialTheme.colorScheme.errorContainer
                     dalam -> MaterialTheme.colorScheme.background
                     else -> Color.Transparent

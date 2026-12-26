@@ -6,6 +6,8 @@ import android.os.Bundle
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -29,6 +31,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        // Ikon status bar tetap terang karena latar aplikasi selalu gelap.
+        val bar = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        enableEdgeToEdge(bar, bar)
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 1)
         setContent {
             QuestTheme {
@@ -37,40 +42,12 @@ class MainActivity : ComponentActivity() {
                     var tab by rememberSaveable { mutableIntStateOf(0) }
                     key(versi, today) {
                         if (store.hasProfile) Game(store, tab, { tab = it }) { versi++ }
-                        else Column(
-                            Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) { Onboarding(store) { versi++ } }
+                        else Onboarding(store) { versi++ }
                     }
                 }
             }
         }
     }
-}
-
-@Composable
-fun Onboarding(store: QuestStore, selesai: () -> Unit) {
-    val jawab = remember { mutableStateMapOf<String, String>() }
-    fun opsi(vararg v: String) = v.map { it to it }
-    val tanya = mutableListOf(
-        Triple("usia", "Berapa usiamu?", opsi("<18", "18-25", "26-40", ">40")),
-        Triple("tujuan", "Apa tujuanmu?", listOf("fit" to "Badan fit", "fokus" to "Lebih fokus",
-            "pede" to "Percaya diri", "disiplin" to "Disiplin",
-            "mental" to "Kesehatan mental", "hemat" to "Hemat uang", "sosial" to "Hubungan sosial",
-            "digital" to "Digital detox", "skill" to "Keterampilan", "keluarga" to "Keharmonisan keluarga")),
-        Triple("aktivitas", "Apa kegiatan utamamu?", opsi("sekolah", "kuliah", "bekerja", "rumah")),
-        Triple("bangun", "Jam berapa biasanya bangun?", opsi("5", "6", "7", "8")),
-        Triple("tidur", "Jam berapa biasanya tidur? (0 = tengah malam)", opsi("21", "22", "23", "0")),
-        Triple("waktu", "Waktu luang per hari (menit)?", opsi("15", "30", "60"))
-    )
-    if (jawab["tujuan"] == "fit") tanya.add(Triple("terbatas",
-        "Ada cedera atau kondisi yang membatasi olahraga? Jika ada, konsultasikan ke dokter.", opsi("ya", "tidak")))
-    tanya.forEach { (kunci, teks, pilihan) ->
-        Text(teks, style = MaterialTheme.typography.titleMedium)
-        Pilihan(pilihan, jawab[kunci] ?: "") { jawab[kunci] = it }
-    }
-    Button(enabled = tanya.all { it.first in jawab },
-        onClick = { store.simpanProfil(jawab.toMap()); selesai() }) { Text("Mulai petualangan") }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

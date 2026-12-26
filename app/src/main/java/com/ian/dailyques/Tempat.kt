@@ -130,13 +130,13 @@ fun SideQuest(ubah: () -> Unit) {
         izin.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
     }
 
-    val warna = listOf(Color(0xFF0F5E59), Color(0xFF0E7490))
+    val warna = listOf(Panel, Toska)
     KartuGradasi(warna) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Lencana("SIDE QUEST $jumlah/2")
             if (aktif.isNotEmpty() && jumlah < 2) Lencana("+10 XP", Lime, Arang)
         }
-        val putih = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF0F5E59))
+        val putih = ButtonDefaults.buttonColors(containerColor = Toska, contentColor = Malam)
         val teksPutih = ButtonDefaults.textButtonColors(contentColor = Color.White)
         if (jumlah >= 2) {
             Text("🎒", style = MaterialTheme.typography.displaySmall)
