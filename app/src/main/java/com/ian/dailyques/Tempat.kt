@@ -162,7 +162,9 @@ fun SideQuest(ubah: () -> Unit) {
                 TextButton(onClick = { tutup(false) }, colors = teksPutih) { Text("Ganti") }
             }
         }
-        TextButton(onClick = { minta(true) }, colors = teksPutih) { Text("📍 Jadikan tempat ini rumah") }
+        // Hanya tampil selama rumah belum disimpan, supaya tidak tertimpa tanpa sengaja.
+        if (p.getString("rumahLat", null) == null)
+            TextButton(onClick = { minta(true) }, colors = teksPutih) { Text("📍 Jadikan tempat ini rumah") }
         if (pesan.isNotEmpty()) Text(pesan)
     }
 }

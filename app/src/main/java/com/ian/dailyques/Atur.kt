@@ -62,6 +62,7 @@ fun Atur(store: QuestStore, ubah: () -> Unit) {
             Switch(checked = aktif, onCheckedChange = { aktif = it; store.aturPengingat(it) })
         }
         TombolPopup()
+        TombolRumah()
     }
 
     KartuModel()
@@ -80,6 +81,18 @@ private fun TombolPopup() {
             Toast.makeText(context, "Tekan home, popup muncul sebentar lagi", Toast.LENGTH_LONG).show()
         }
     }) { Text("Coba popup di home screen") }
+}
+
+@Composable
+private fun TombolRumah() {
+    val context = LocalContext.current
+    val p = remember { Prefs(context) }
+    var ada by remember { mutableStateOf(p.getString("rumahLat", null) != null) }
+    if (ada) TextButton(onClick = {
+        p.hapus("rumahLat", "rumahLon", "rumahNegara")
+        ada = false
+        Toast.makeText(context, "Buka Beranda saat di rumah, lalu tandai lagi", Toast.LENGTH_LONG).show()
+    }) { Text("Atur ulang lokasi rumah") }
 }
 
 @Composable

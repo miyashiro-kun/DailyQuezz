@@ -32,6 +32,9 @@ class Prefs(private val c: Context) {
     fun getInt(k: String, d: Int) = baca()[intPreferencesKey(k)] ?: d
     fun getBoolean(k: String, d: Boolean) = baca()[booleanPreferencesKey(k)] ?: d
     fun edit() = Editor()
+    fun hapus(vararg kunci: String) {
+        runBlocking { c.data.edit { p -> kunci.forEach { p.remove(stringPreferencesKey(it)) } } }
+    }
 
     inner class Editor {
         private val aksi = mutableListOf<(MutablePreferences) -> Unit>()
