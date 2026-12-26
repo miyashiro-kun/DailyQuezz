@@ -1,5 +1,8 @@
 package com.ian.dailyques
 
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.label.ImageLabeling
+import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -16,22 +19,39 @@ import kotlin.math.sqrt
 
 // Foto, suara, dan data gyro hanya diperiksa di HP, tidak disimpan atau dikirim.
 @Composable
-fun SensorQuest(jenis: String, tuntas: () -> Unit) {
+fun SensorQuest(jenis: String, judul: String, tuntas: () -> Unit) {
     when (jenis) {
-        "kamera" -> Kamera(tuntas)
+        "kamera" -> Kamera(judul, tuntas)
         "mic" -> Mic(tuntas)
         else -> Gyro(tuntas)
     }
 }
 
+// Label bawaan ML Kit bersifat umum, jadi daftar cocoknya dibuat longgar.
+private fun labelCocok(judul: String): Set<String> = when {
+    "tempat tidur" in judul -> setOf("Bed", "Desk", "Table", "Room", "Furniture", "Pillow", "Chair", "Computer")
+    "makanan" in judul -> setOf("Food", "Fruit", "Vegetable", "Cup", "Drink", "Juice", "Coffee", "Cuisine", "Tableware", "Bread")
+    else -> emptySet()
+}
+
 @Composable
-private fun Kamera(tuntas: () -> Unit) {
-    var gagal by remember { mutableStateOf(false) }
-    val ambil = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) {
-        if (it != null) tuntas()
+private fun Kamera(judul: String, tuntas: () -> Unit) {
+    var pesan by remember { mutableStateOf("") }
+    val labeler = remember { ImageLabeling.getClient(ImageLabelerOptions.DEFAULT_OPTIONS) }
+    DisposableEffect(Unit) { onDispose { labeler.close() } }
+    val ambil = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { foto ->
+        if (foto != null) {
+            val cocok = labelCocok(judul)
+            if (cocok.isEmpty()) tuntas()
+            else labeler.process(InputImage.fromBitmap(foto, 0))
+                .addOnSuccessListener { hasil ->
+                    if (hasil.any { it.text in cocok }) tuntas() else pesan = "Fotonya belum cocok, coba lagi."
+                }
+                .addOnFailureListener { pesan = "Foto tidak bisa diperiksa. Coba lagi atau Lewati." }
+        }
     }
-    Button(onClick = { runCatching { ambil.launch(null) }.onFailure { gagal = true } }) { Text("Buka kamera") }
-    if (gagal) Text("Kamera tidak bisa dibuka. Gunakan tombol Lewati.")
+    Button(onClick = { runCatching { ambil.launch(null) }.onFailure { pesan = "Kamera tidak bisa dibuka. Gunakan tombol Lewati." } }) { Text("Buka kamera") }
+    if (pesan.isNotEmpty()) Text(pesan)
 }
 
 @Composable

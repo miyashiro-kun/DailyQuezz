@@ -1,5 +1,10 @@
 package com.ian.dailyques
 
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
 import android.widget.Toast
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
@@ -35,10 +40,17 @@ fun Bar(nilai: Float) {
 fun Game(store: QuestStore, ubah: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val menu = listOf("🏠" to "Quest", "🗓️" to "Kalender", "📊" to "Rekap")
+    val haze = remember { HazeState() }
+    val latar = MaterialTheme.colorScheme.background
+    val kaca = MaterialTheme.colorScheme.surfaceVariant
     Box(Modifier.fillMaxSize()) {
         Scaffold(bottomBar = {
-            Surface(Modifier.navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp),
-                shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant, shadowElevation = 8.dp) {
+            Surface(Modifier.navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp).clip(CircleShape)
+                .hazeEffect(state = haze) {
+                    backgroundColor = latar
+                    blurRadius = 20.dp
+                }.background(kaca.copy(alpha = 0.6f)),
+                color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface) {
                 NavigationBar(containerColor = Color.Transparent, windowInsets = WindowInsets(0)) {
                     menu.forEachIndexed { i, (ikon, nama) ->
                         NavigationBarItem(selected = tab == i, onClick = { tab = i },
@@ -48,7 +60,8 @@ fun Game(store: QuestStore, ubah: () -> Unit) {
             }
         }) { jarak ->
             key(tab) {
-                Column(Modifier.padding(jarak).fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+                Column(Modifier.fillMaxSize().hazeSource(haze).background(latar).verticalScroll(rememberScrollState())
+                    .padding(jarak).padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     when {
                         store.hariKe > 30 -> Tamat(store, ubah)
@@ -120,11 +133,20 @@ private fun Papan(store: QuestStore, ubah: () -> Unit) {
     }
     Bar(xp % 100 / 100f)
 
+    if (store.index == 0) {
+        Text("Energimu hari ini?", style = MaterialTheme.typography.titleMedium)
+        Pilihan(listOf("rendah" to "Lagi capek", "biasa" to "Biasa", "tinggi" to "Semangat"), store.energi) {
+            store.aturEnergi(it); notifQuest(context, bunyi = false); ubah()
+        }
+    }
+
     if (q == null) {
         Text("Semua quest hari ini tuntas", style = MaterialTheme.typography.titleLarge)
         Animasi()
     } else {
+        val getar = LocalHapticFeedback.current
         val tuntas = {
+            getar.performHapticFeedback(HapticFeedbackType.LongPress)
             store.lanjut(q, true)
             perayaan++
             notifQuest(context, bunyi = false)
@@ -146,10 +168,12 @@ private fun Papan(store: QuestStore, ubah: () -> Unit) {
         if (q.sensor.isEmpty()) Button(onClick = tuntas, modifier = Modifier.fillMaxWidth().height(56.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Arang, contentColor = Lime)) {
             Text("Quest selesai")
-        } else key(store.index) { SensorQuest(q.sensor, tuntas) }
+        } else key(store.index) { SensorQuest(q.sensor, q.judul, tuntas) }
+        if (q.sensor.isEmpty() && "jalan" in q.judul.lowercase()) key(store.index) { CekLangkah(q.judul, tuntas) }
         TextButton(onClick = { store.lanjut(q, false); notifQuest(context, bunyi = false); ubah() },
             modifier = Modifier.fillMaxWidth()) { Text("Lewati") }
     }
+    SideQuest(ubah)
     KharismaMeter(store)
     STATS.forEach {
         Text("${IKON[it]} $it, level ${store.poin(it) / 100 + 1}")

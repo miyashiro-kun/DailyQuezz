@@ -1,0 +1,7 @@
+<resources>
+    <style name="Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#1B2130</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_fg</item>
+        <item name="postSplashScreenTheme">@style/AppTheme</item>
+    </style>
+</resources>

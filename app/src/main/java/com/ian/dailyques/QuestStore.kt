@@ -11,7 +11,7 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 @Serializable
-data class Quest(val judul: String, val stat: String, val poin: Int, val sensor: String = "")
+data class Quest(val judul: String, val stat: String, val poin: Int, val sensor: String = "", val kategori: String = "")
 
 data class Kunci(val id: String, val nama: String, val syarat: String, val kini: Int, val target: Int) {
     val terbuka get() = kini >= target
@@ -20,7 +20,8 @@ data class Kunci(val id: String, val nama: String, val syarat: String, val kini:
 @Serializable
 data class Template(val tujuan: String, val judul: String, val stat: String, val poin: Int,
     val nilai: List<Int> = emptyList(), val untuk: List<String> = emptyList(),
-    val jenis: String = "biasa", val sensor: String = "")
+    val jenis: String = "biasa", val sensor: String = "",
+    val kategori: String = "", val energi: Int = 1)
 
 val STATS = listOf("disiplin", "fokus", "percaya diri", "kesehatan")
 
@@ -98,19 +99,38 @@ class QuestStore @Inject constructor(@ApplicationContext private val context: Co
             tujuan == "fit" && (usia == "<18" || usia == ">40") -> 2
             else -> 3
         }
-        val level = ((hariKe - 1) / 7).coerceIn(0, batas)
-        val (nUmum, nTujuan) = when (waktu) { "15" -> 1 to 2; "60" -> 2 to 5; else -> 2 to 3 }
+        val level = (((hariKe - 1) / 7).coerceIn(0, batas) - if (energi == "rendah") 1 else 0).coerceAtLeast(0)
+        var (nUmum, nTujuan) = when (waktu) { "15" -> 1 to 2; "60" -> 2 to 5; else -> 2 to 3 }
+        if (energi == "rendah") { nUmum = 1; nTujuan = 1 }
+        if (energi == "tinggi") nTujuan++
         val terbuka = daftarKunci().filter { it.terbuka }.map { it.id }.toSet()
         val selesai = logs().size
 
         fun ambil(t: String, n: Int, jenis: String = "biasa"): List<Template> {
             var pool = bank.filter { it.tujuan == t && it.jenis == jenis && it.cocok(aktivitas) }
-            if (jenis == "biasa") pool = pool.filterIndexed { i, _ -> selesai >= syaratQuest(i) }
-            return pool.shuffled().take(n)
+            if (jenis == "biasa") {
+                val (baru, dasar) = pool.partition { it.kategori.isNotEmpty() }
+                val maksEnergi = when { terbatas || energi == "rendah" -> 1; energi == "tinggi" -> 3; else -> 2 }
+                pool = dasar.filterIndexed { i, _ -> selesai >= syaratQuest(i) } + baru.filter { it.energi <= maksEnergi && !(terbatas && it.tujuan == "fit") }
+            }
+            val hariIni = LocalDate.now().toEpochDay().toInt()
+            // Skor kecil menang: acak + sering dilewati + baru saja muncul.
+            fun skor(q: Template): Double {
+                if (q.kategori.isEmpty()) return Math.random() + q.judul.split("||").sumOf { p.getInt(kunciLewat(it), 0) } * 0.3
+                val jeda = hariIni - p.getInt("muncul_" + q.kategori, 0)
+                return Math.random() + p.getInt("lewat_" + q.kategori, 0) * 0.3 + if (jeda in 1..4) (5 - jeda) * 0.25 else 0.0
+            }
+            // Satu quest per kategori dalam sekali ambil.
+            val pilih = pool.map { it to skor(it) }.sortedBy { it.second }.map { it.first }
+                .distinctBy { it.kategori.ifEmpty { it.judul } }.take(n)
+            val e = p.edit()
+            pilih.filter { it.kategori.isNotEmpty() }.forEach { e.putInt("muncul_" + it.kategori, hariIni) }
+            e.apply()
+            return pilih
         }
         fun jadi(q: Template, awalan: String = ""): List<Quest> {
             val n = q.nilai.getOrNull(level)?.toString() ?: ""
-            return q.judul.replace("{n}", n).split("||").map { Quest(awalan + it, q.stat, q.poin, q.sensor) }
+            return q.judul.replace("{n}", n).split("||").map { Quest(awalan + it, q.stat, q.poin, q.sensor, q.kategori) }
         }
 
         val kemarin = LocalDate.now().minusDays(1).toString()
@@ -126,8 +146,45 @@ class QuestStore @Inject constructor(@ApplicationContext private val context: Co
         if ("akhirpekan" in terbuka && LocalDate.now().dayOfWeek.value >= 6)
             ambil("umum", 1, "akhirpekan").forEach { hasil += jadi(it, "AKHIR PEKAN: ") }
         if ("bonus" in terbuka && (1..3).random() == 1) ambil("umum", 1, "bonus").forEach { hasil += jadi(it, "BONUS: ") }
-        if ("boss" in terbuka && hariKe % 7 == 0 && !terbatas) ambil(tujuan, 1, "boss").forEach { hasil += jadi(it, "BOSS: ") }
-        return hasil
+        if ("boss" in terbuka && hariKe % 7 == 0 && !terbatas && energi != "rendah") ambil(tujuan, 1, "boss").forEach { hasil += jadi(it, "BOSS: ") }
+        return hasil.sortedBy { urutanWaktu(it.judul) }
+    }
+
+    private fun kunciLewat(judul: String) =
+        "lewat_" + judul.substringAfter(": ").replace("{n}", "#").replace(Regex("\\d+"), "#")
+
+    private fun urutanWaktu(judul: String): Int {
+        val j = judul.lowercase()
+        return when {
+            "setelah bangun" in j || "tempat tidur" in j || "pagi" in j -> 0
+            "tidur" in j || "besok" in j || "malam" in j -> 2
+            else -> 1
+        }
+    }
+
+    val energi: String
+        get() = if (p.getString("energiTgl", "") == LocalDate.now().toString()) p.getString("energi", "")!! else ""
+
+    fun aturEnergi(nilai: String) {
+        p.edit().putString("energi", nilai).putString("energiTgl", LocalDate.now().toString())
+            .putString("tanggal", "").apply()
+    }
+
+    val tujuan get() = p.getString("tujuan", "disiplin")!!
+    val terbatas get() = p.getString("terbatas", "ya")!!
+
+    // Poin dan streak tetap. Daftar hari ini hanya diganti kalau belum ada quest yang diproses.
+    fun gantiTujuan(baru: String) {
+        val e = p.edit().putString("tujuan", baru)
+        if (baru == "fit" && !p.contains("terbatas")) e.putString("terbatas", "ya")
+        if (index == 0) e.putString("tanggal", "")
+        e.apply()
+    }
+
+    fun aturTerbatas(nilai: String) {
+        val e = p.edit().putString("terbatas", nilai)
+        if (index == 0) e.putString("tanggal", "")
+        e.apply()
     }
 
     fun daftarKunci(): List<Kunci> {
@@ -152,6 +209,8 @@ class QuestStore @Inject constructor(@ApplicationContext private val context: Co
 
     fun lanjut(q: Quest, selesai: Boolean) {
         if (selesai) dao.tambah(Log(tanggal = LocalDate.now().toString(), stat = q.stat, poin = q.poin))
-        p.edit().putInt("index", index + 1).apply()
+        val kunci = if (q.kategori.isEmpty()) kunciLewat(q.judul) else "lewat_" + q.kategori
+        val skor = (p.getInt(kunci, 0) + if (selesai) -1 else 1).coerceIn(0, 4)
+        p.edit().putInt(kunci, skor).putInt("index", index + 1).apply()
     }
 }

@@ -17,6 +17,7 @@ class Reminder(c: Context, w: WorkerParameters) : Worker(c, w) {
 
 // Menampilkan quest yang sedang aktif. Quest berikutnya tetap tersembunyi.
 fun notifQuest(c: Context, bunyi: Boolean) {
+    perbaruiWidget(c)
     val store = QuestStore(c.applicationContext)
     if (!store.hasProfile || !store.pengingat || store.hariKe > 30) return
     val q = store.questHariIni().getOrNull(store.index)

@@ -24,6 +24,13 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.glance:glance-appwidget:1.1.1")
+    implementation("com.google.mlkit:image-labeling:17.0.9")
+    implementation("androidx.health.connect:connect-client:1.1.0-alpha11")
+    implementation("dev.chrisbanes.haze:haze:1.1.1")
+    implementation("androidx.core:core-splashscreen:1.0.1")
+    debugImplementation("com.squareup.leakcanary:leakcanary-android:2.14")
     implementation("com.google.dagger:hilt-android:2.52")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("androidx.datastore:datastore-preferences:1.1.1")

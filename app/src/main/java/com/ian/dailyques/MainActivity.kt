@@ -1,5 +1,6 @@
 package com.ian.dailyques
 
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import android.os.Build
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -27,9 +28,11 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         today = LocalDate.now()
+        perbaruiWidget(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 1)
         setContent {
@@ -93,6 +96,20 @@ fun Rekap(store: QuestStore, ubah: () -> Unit) {
     Text("Quest selesai: ${logs.size}")
     val top = logs.groupBy { it.stat }.maxByOrNull { e -> e.value.sumOf { it.poin } }?.key
     Text("Stat paling naik: ${top ?: "belum ada"}")
+    val context = androidx.compose.ui.platform.LocalContext.current
+    Text("Fokus quest", style = MaterialTheme.typography.titleMedium)
+    Pilihan(listOf("fit" to "Badan fit", "fokus" to "Lebih fokus", "pede" to "Percaya diri", "disiplin" to "Disiplin",
+        "mental" to "Kesehatan mental", "hemat" to "Hemat uang", "sosial" to "Hubungan sosial",
+        "digital" to "Digital detox", "skill" to "Keterampilan", "keluarga" to "Keharmonisan keluarga"), store.tujuan) {
+        store.gantiTujuan(it); notifQuest(context, bunyi = false); ubah()
+    }
+    if (store.tujuan == "fit") {
+        Text("Ada cedera atau kondisi yang membatasi olahraga? Jika ada, konsultasikan ke dokter.")
+        Pilihan(listOf("ya" to "Ya", "tidak" to "Tidak"), store.terbatas) {
+            store.aturTerbatas(it); notifQuest(context, bunyi = false); ubah()
+        }
+    }
+    Text("Berlaku hari ini kalau belum ada quest yang dikerjakan, selain itu mulai besok.")
     var teks by remember { mutableStateOf(store.pribadi) }
     OutlinedTextField(value = teks, onValueChange = { teks = it }, modifier = Modifier.fillMaxWidth(),
         label = { Text("Quest pribadi / ibadah (opsional)") })
