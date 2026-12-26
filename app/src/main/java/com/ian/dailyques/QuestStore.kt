@@ -62,8 +62,10 @@ class QuestStore @Inject constructor(@ApplicationContext private val context: Co
 
     fun aturPengingat(aktif: Boolean) {
         p.edit().putBoolean("pengingat", aktif).apply()
-        if (aktif) jadwalkan(context, p.getString("bangun", "6")!!.toInt(), p.getString("tidur", "22")!!.toInt())
-        else batalkan(context)
+        if (aktif) {
+            jadwalkan(context, p.getString("bangun", "6")!!.toInt(), p.getString("tidur", "22")!!.toInt())
+            jamAktif()?.let { jadwalkanAktif(context, it) }
+        } else batalkan(context)
     }
 
     fun reset() {
@@ -103,6 +105,7 @@ class QuestStore @Inject constructor(@ApplicationContext private val context: Co
         var (nUmum, nTujuan) = when (waktu) { "15" -> 1 to 2; "60" -> 2 to 5; else -> 2 to 3 }
         if (energi == "rendah") { nUmum = 1; nTujuan = 1 }
         if (energi == "tinggi") nTujuan++
+        if (hariBerat()) nTujuan = (nTujuan - 1).coerceAtLeast(1)
         val terbuka = daftarKunci().filter { it.terbuka }.map { it.id }.toSet()
         val selesai = logs().size
 
@@ -118,7 +121,7 @@ class QuestStore @Inject constructor(@ApplicationContext private val context: Co
             fun skor(q: Template): Double {
                 if (q.kategori.isEmpty()) return Math.random() + q.judul.split("||").sumOf { p.getInt(kunciLewat(it), 0) } * 0.3
                 val jeda = hariIni - p.getInt("muncul_" + q.kategori, 0)
-                return Math.random() + p.getInt("lewat_" + q.kategori, 0) * 0.3 + if (jeda in 1..4) (5 - jeda) * 0.25 else 0.0
+                return Math.random() - sukaDurasi(q.judul) * 0.3 + p.getInt("lewat_" + q.kategori, 0) * 0.3 + if (jeda in 1..4) (5 - jeda) * 0.25 else 0.0
             }
             // Satu quest per kategori dalam sekali ambil.
             val pilih = pool.map { it to skor(it) }.sortedBy { it.second }.map { it.first }
@@ -203,6 +206,53 @@ class QuestStore @Inject constructor(@ApplicationContext private val context: Co
     // 3 quest pertama tiap kelompok langsung terbuka, berikutnya satu per 5 quest selesai.
     private fun syaratQuest(i: Int) = maxOf(0, i - 2) * 5
 
+    private fun menit(judul: String) = Regex("(\\d+) menit").find(judul)?.groupValues?.get(1)?.toInt()
+
+    private fun catatPola(q: Quest, selesai: Boolean) {
+        val hari = LocalDate.now().dayOfWeek.value
+        val e = p.edit()
+        val kunciHari = (if (selesai) "hariSelesai_" else "hariLewat_") + hari
+        e.putInt(kunciHari, p.getInt(kunciHari, 0) + 1)
+        menit(q.judul)?.let { e.putInt("durasi_$it", (p.getInt("durasi_$it", 0) + if (selesai) 1 else -1).coerceIn(0, 20)) }
+        if (selesai) {
+            val jam = java.time.LocalTime.now().hour
+            e.putInt("jam_$jam", p.getInt("jam_$jam", 0) + 1)
+        }
+        e.apply()
+        // Pengingat tambahan dipasang ulang hanya kalau jam aktifnya berubah.
+        val baru = jamAktif() ?: return
+        if (pengingat && p.getInt("jamAktif", -1) != baru) {
+            p.edit().putInt("jamAktif", baru).apply()
+            jadwalkanAktif(context, baru)
+        }
+    }
+
+    // Baru dipakai setelah minimal 10 quest selesai.
+    fun jamAktif(): Int? {
+        val hitung = (0..23).map { p.getInt("jam_$it", 0) }
+        return if (hitung.sum() < 10) null else hitung.indices.maxByOrNull { hitung[it] }
+    }
+
+    private fun hariBerat(): Boolean {
+        val hari = LocalDate.now().dayOfWeek.value
+        val lewat = p.getInt("hariLewat_$hari", 0)
+        val selesai = p.getInt("hariSelesai_$hari", 0)
+        return lewat + selesai >= 8 && lewat > selesai
+    }
+
+    private fun sukaDurasi(judul: String): Double {
+        val m = menit(judul) ?: return 0.0
+        val maks = listOf(3, 5, 10, 15).maxOf { p.getInt("durasi_$it", 0) }
+        return if (maks == 0) 0.0 else p.getInt("durasi_$m", 0).toDouble() / maks
+    }
+
+    val sudahPakaiAi get() = p.getString("aiTgl", "") == LocalDate.now().toString()
+
+    fun tambahQuestAi(baru: List<Quest>) {
+        val semua = questHariIni() + baru
+        p.edit().putString("quests", Json.encodeToString(semua)).putString("aiTgl", LocalDate.now().toString()).apply()
+    }
+
     var pribadi: String
         get() = p.getString("pribadi", "")!!
         set(v) = p.edit().putString("pribadi", v.trim()).apply()
@@ -212,5 +262,6 @@ class QuestStore @Inject constructor(@ApplicationContext private val context: Co
         val kunci = if (q.kategori.isEmpty()) kunciLewat(q.judul) else "lewat_" + q.kategori
         val skor = (p.getInt(kunci, 0) + if (selesai) -1 else 1).coerceIn(0, 4)
         p.edit().putInt(kunci, skor).putInt("index", index + 1).apply()
+        catatPola(q, selesai)
     }
 }

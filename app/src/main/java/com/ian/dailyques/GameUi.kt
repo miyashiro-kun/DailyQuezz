@@ -173,6 +173,7 @@ private fun Papan(store: QuestStore, ubah: () -> Unit) {
         TextButton(onClick = { store.lanjut(q, false); notifQuest(context, bunyi = false); ubah() },
             modifier = Modifier.fillMaxWidth()) { Text("Lewati") }
     }
+    QuestAi(store, ubah)
     SideQuest(ubah)
     KharismaMeter(store)
     STATS.forEach {

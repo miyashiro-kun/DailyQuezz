@@ -24,6 +24,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
+    implementation("com.google.mlkit:genai-prompt:1.0.0")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.glance:glance-appwidget:1.1.1")
     implementation("com.google.mlkit:image-labeling:17.0.9")

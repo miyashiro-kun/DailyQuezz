@@ -118,6 +118,8 @@ fun Rekap(store: QuestStore, ubah: () -> Unit) {
         Text(if (tersimpan) "Tersimpan, muncul di daftar berikutnya" else "Simpan quest")
     }
     GrafikMinggu(store)
+    Text(store.jamAktif()?.let { "Jam paling aktifmu sekitar $it.00, pengingat ikut menyesuaikan." }
+        ?: "Jam aktifmu dipelajari setelah 10 quest selesai.")
     var aktif by remember { mutableStateOf(store.pengingat) }
     Button(onClick = { aktif = !aktif; store.aturPengingat(aktif) }) {
         Text(if (aktif) "Matikan pengingat" else "Nyalakan pengingat")

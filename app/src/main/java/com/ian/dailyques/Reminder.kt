@@ -27,7 +27,7 @@ fun notifQuest(c: Context, bunyi: Boolean) {
     nm.createNotificationChannel(NotificationChannel("quest", "Pengingat quest", NotificationManager.IMPORTANCE_DEFAULT))
     val buka = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
     nm.notify(1, Notification.Builder(c, "quest")
-        .setSmallIcon(R.drawable.ic_fg)
+        .setSmallIcon(R.drawable.ic_mono)
         .setContentTitle(judul).setContentText(isi)
         .setStyle(Notification.BigTextStyle().bigText("$judul\n$isi"))
         .setOnlyAlertOnce(!bunyi)
@@ -49,7 +49,10 @@ fun jadwalkan(c: Context, bangun: Int, tidur: Int) {
     harian(c, "malam", (tidur + 23) % 24)
 }
 
+fun jadwalkanAktif(c: Context, jam: Int) = harian(c, "aktif", jam)
+
 fun batalkan(c: Context) {
+    WorkManager.getInstance(c).cancelUniqueWork("aktif")
     WorkManager.getInstance(c).cancelUniqueWork("pagi")
     WorkManager.getInstance(c).cancelUniqueWork("malam")
 }

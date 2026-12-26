@@ -36,20 +36,25 @@ fun namaAdegan(judul: String): String {
 fun Adegan(judul: String, modifier: Modifier = Modifier.fillMaxWidth().aspectRatio(1.5f)) {
     val context = LocalContext.current
     val nama = namaAdegan(judul)
-    val gambar = remember(nama) {
-        context.assets.open("pixel/$nama.png").use { BitmapFactory.decodeStream(it).asImageBitmap() }
+    val jam = java.time.LocalTime.now().hour
+    val waktu = if (jam in 5..15) "pagi" else if (jam in 16..18) "senja" else "malam"
+    val gambar = remember(nama, waktu) {
+        context.assets.open("pixel/${nama}_$waktu.png").use { BitmapFactory.decodeStream(it).asImageBitmap() }
     }
     var frame by remember(nama) { mutableIntStateOf(0) }
     LaunchedEffect(nama) {
         while (true) {
-            delay(220)
-            frame = (frame + 1) % 4
+            delay(140)
+            frame = (frame + 1) % 8
         }
     }
-    val lebar = gambar.width / 4
+    val lebar = gambar.width / 8
+    Box(modifier) {
     Image(
         BitmapPainter(gambar, IntOffset(lebar * frame, 0), IntSize(lebar, gambar.height), FilterQuality.None),
         contentDescription = judul,
-        modifier = modifier, contentScale = ContentScale.Crop
+        modifier = Modifier.matchParentSize(), contentScale = ContentScale.Crop
     )
+    GelembungQuest(judul, frame, Modifier.matchParentSize())
+    }
 }
