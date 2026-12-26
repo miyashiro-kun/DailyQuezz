@@ -1,0 +1,741 @@
+[
+ {
+  "tujuan": "umum",
+  "judul": "Minum segelas air setelah bangun",
+  "stat": "disiplin",
+  "poin": 5,
+  "nilai": [],
+  "untuk": []
+ },
+ {
+  "tujuan": "umum",
+  "judul": "Rapikan tempat tidur",
+  "stat": "disiplin",
+  "poin": 5,
+  "nilai": [],
+  "untuk": []
+ },
+ {
+  "tujuan": "umum",
+  "judul": "Siapkan keperluan untuk besok",
+  "stat": "disiplin",
+  "poin": 5,
+  "nilai": [],
+  "untuk": []
+ },
+ {
+  "tujuan": "umum",
+  "judul": "Tidur tepat waktu",
+  "stat": "disiplin",
+  "poin": 10,
+  "nilai": [],
+  "untuk": []
+ },
+ {
+  "tujuan": "fit",
+  "judul": "Jalan kaki {n} menit",
+  "stat": "kesehatan",
+  "poin": 10,
+  "nilai": [
+   10,
+   15,
+   20,
+   25
+  ],
+  "untuk": []
+ },
+ {
+  "tujuan": "fit",
+  "judul": "Peregangan {n} menit",
+  "stat": "kesehatan",
+  "poin": 10,
+  "nilai": [
+   5,
+   7,
+   10,
+   12
+  ],
+  "untuk": []
+ },
+ {
+  "tujuan": "fit",
+  "judul": "Minum {n} gelas air hari ini",
+  "stat": "kesehatan",
+  "poin": 5,
+  "nilai": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "untuk": []
+ },
+ {
+  "tujuan": "fit",
+  "judul": "Makan satu porsi sayur atau buah",
+  "stat": "kesehatan",
+  "poin": 10,
+  "nilai": [],
+  "untuk": []
+ },
+ {
+  "tujuan": "fokus",
+  "judul": "Belajar {n} menit tanpa HP",
+  "stat": "fokus",
+  "poin": 15,
+  "nilai": [
+   15,
+   20,
+   25,
+   30
+  ],
+  "untuk": [
+   "sekolah",
+   "kuliah"
+  ]
+ },
+ {
+  "tujuan": "fokus",
+  "judul": "Kerjakan tugas terpenting {n} menit",
+  "stat": "fokus",
+  "poin": 15,
+  "nilai": [
+   15,
+   20,
+   25,
+   30
+  ],
+  "untuk": [
+   "bekerja"
+  ]
+ },
+ {
+  "tujuan": "fokus",
+  "judul": "Baca buku {n} menit",
+  "stat": "fokus",
+  "poin": 10,
+  "nilai": [
+   5,
+   10,
+   15,
+   20
+  ],
+  "untuk": []
+ },
+ {
+  "tujuan": "fokus",
+  "judul": "Tulis 3 prioritas hari ini",
+  "stat": "fokus",
+  "poin": 5,
+  "nilai": [],
+  "untuk": []
+ },
+ {
+  "tujuan": "fokus",
+  "judul": "Matikan notifikasi selama {n} menit",
+  "stat": "fokus",
+  "poin": 10,
+  "nilai": [
+   15,
+   30,
+   45,
+   60
+  ],
+  "untuk": []
+ },
+ {
+  "tujuan": "pede",
+  "judul": "Sapa {n} orang",
+  "stat": "percaya diri",
+  "poin": 10,
+  "nilai": [
+   1,
+   2,
+   2,
+   3
+  ],
+  "untuk": []
+ },
+ {
+  "tujuan": "pede",
+  "judul": "Sampaikan satu pendapat",
+  "stat": "percaya diri",
+  "poin": 15,
+  "nilai": [],
+  "untuk": []
+ },
+ {
+  "tujuan": "pede",
+  "judul": "Tulis {n} hal yang kamu kuasai",
+  "stat": "percaya diri",
+  "poin": 5,
+  "nilai": [
+   1,
+   2,
+   3,
+   3
+  ],
+  "untuk": []
+ },
+ {
+  "tujuan": "pede",
+  "judul": "Latihan bicara di depan cermin {n} menit",
+  "stat": "percaya diri",
+  "poin": 10,
+  "nilai": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "untuk": []
+ },
+ {
+  "tujuan": "disiplin",
+  "judul": "Bangun sesuai jam targetmu",
+  "stat": "disiplin",
+  "poin": 10,
+  "nilai": [],
+  "untuk": []
+ },
+ {
+  "tujuan": "disiplin",
+  "judul": "Bereskan meja atau kamar {n} menit",
+  "stat": "disiplin",
+  "poin": 10,
+  "nilai": [
+   5,
+   10,
+   10,
+   15
+  ],
+  "untuk": []
+ },
+ {
+  "tujuan": "disiplin",
+  "judul": "Selesaikan satu hal yang tertunda",
+  "stat": "disiplin",
+  "poin": 15,
+  "nilai": [],
+  "untuk": []
+ },
+ {
+  "tujuan": "disiplin",
+  "judul": "Susun jadwal hari ini",
+  "stat": "disiplin",
+  "poin": 5,
+  "nilai": [],
+  "untuk": []
+ },
+ {
+  "tujuan": "fit",
+  "judul": "Berdiri dan bergerak ringan {n} menit",
+  "stat": "kesehatan",
+  "poin": 5,
+  "nilai": [
+   3,
+   5,
+   5,
+   10
+  ],
+  "untuk": []
+ },
+ {
+  "tujuan": "fokus",
+  "judul": "Rapikan area belajar atau kerja",
+  "stat": "fokus",
+  "poin": 5,
+  "nilai": [],
+  "untuk": []
+ },
+ {
+  "tujuan": "pede",
+  "judul": "Ucapkan terima kasih kepada {n} orang",
+  "stat": "percaya diri",
+  "poin": 5,
+  "nilai": [
+   1,
+   1,
+   2,
+   2
+  ],
+  "untuk": []
+ },
+ {
+  "tujuan": "disiplin",
+  "judul": "Tanpa HP {n} menit sebelum tidur",
+  "stat": "disiplin",
+  "poin": 10,
+  "nilai": [
+   10,
+   15,
+   20,
+   30
+  ],
+  "untuk": []
+ },
+ {
+  "tujuan": "mental",
+  "judul": "Tulis 3 hal yang kamu syukuri",
+  "stat": "kesehatan",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "mental",
+  "judul": "Tarik napas pelan 2 menit",
+  "stat": "kesehatan",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "mental",
+  "judul": "Jalan santai di luar",
+  "stat": "kesehatan",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "mental",
+  "judul": "Tulis perasaanmu 5 menit",
+  "stat": "kesehatan",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "mental",
+  "judul": "Luangkan 30 menit untuk hal yang kamu nikmati",
+  "stat": "kesehatan",
+  "poin": 30,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "boss"
+ },
+ {
+  "tujuan": "hemat",
+  "judul": "Catat pengeluaran hari ini",
+  "stat": "disiplin",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "hemat",
+  "judul": "Bawa bekal atau minum dari rumah",
+  "stat": "disiplin",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "hemat",
+  "judul": "Tunda satu pembelian impulsif",
+  "stat": "disiplin",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "hemat",
+  "judul": "Sisihkan uang receh",
+  "stat": "disiplin",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "hemat",
+  "judul": "Lewati hari ini tanpa jajan tambahan",
+  "stat": "disiplin",
+  "poin": 30,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "boss"
+ },
+ {
+  "tujuan": "sosial",
+  "judul": "Hubungi anggota keluarga",
+  "stat": "percaya diri",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "sosial",
+  "judul": "Tanya kabar teman lama",
+  "stat": "percaya diri",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "sosial",
+  "judul": "Bantu satu pekerjaan rumah",
+  "stat": "percaya diri",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "sosial",
+  "judul": "Dengarkan orang bicara tanpa memotong",
+  "stat": "percaya diri",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "sosial",
+  "judul": "Ajak seseorang mengobrol 15 menit",
+  "stat": "percaya diri",
+  "poin": 30,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "boss"
+ },
+ {
+  "tujuan": "digital",
+  "judul": "Makan tanpa membuka media sosial",
+  "stat": "fokus",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "digital",
+  "judul": "Hapus 10 foto yang tidak terpakai",
+  "stat": "fokus",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "digital",
+  "judul": "Jauhkan HP 30 menit",
+  "stat": "fokus",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "digital",
+  "judul": "Matikan notifikasi yang tidak penting",
+  "stat": "fokus",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "digital",
+  "judul": "Satu jam tanpa media sosial",
+  "stat": "fokus",
+  "poin": 30,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "boss"
+ },
+ {
+  "tujuan": "skill",
+  "judul": "Latih satu keterampilan 15 menit",
+  "stat": "fokus",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "skill",
+  "judul": "Hafalkan 5 kosakata Inggris",
+  "stat": "fokus",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "skill",
+  "judul": "Tonton satu tutorial lalu praktikkan",
+  "stat": "fokus",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "skill",
+  "judul": "Catat satu hal baru",
+  "stat": "fokus",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "skill",
+  "judul": "Buat satu karya kecil dari yang kamu pelajari",
+  "stat": "fokus",
+  "poin": 30,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "boss"
+ },
+ {
+  "tujuan": "fit",
+  "judul": "Jalan kaki 30 menit",
+  "stat": "kesehatan",
+  "poin": 30,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "boss"
+ },
+ {
+  "tujuan": "fokus",
+  "judul": "Fokus 45 menit tanpa gangguan",
+  "stat": "fokus",
+  "poin": 30,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "boss"
+ },
+ {
+  "tujuan": "pede",
+  "judul": "Mulai obrolan dengan orang yang jarang kamu ajak bicara",
+  "stat": "percaya diri",
+  "poin": 30,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "boss"
+ },
+ {
+  "tujuan": "disiplin",
+  "judul": "Selesaikan semua rencana pagimu tepat waktu",
+  "stat": "disiplin",
+  "poin": 30,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "boss"
+ },
+ {
+  "tujuan": "umum",
+  "judul": "Siapkan sepatu atau alas kaki||Jalan santai 10 menit",
+  "stat": "kesehatan",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "rantai"
+ },
+ {
+  "tujuan": "umum",
+  "judul": "Kosongkan meja||Kerjakan satu tugas 10 menit",
+  "stat": "fokus",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "rantai"
+ },
+ {
+  "tujuan": "umum",
+  "judul": "Beri senyum kepada seseorang",
+  "stat": "percaya diri",
+  "poin": 15,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "bonus"
+ },
+ {
+  "tujuan": "umum",
+  "judul": "Siram tanaman atau rapikan satu sudut",
+  "stat": "disiplin",
+  "poin": 15,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "bonus"
+ },
+ {
+  "tujuan": "umum",
+  "judul": "Bereskan satu bagian lemari",
+  "stat": "disiplin",
+  "poin": 15,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "akhirpekan"
+ },
+ {
+  "tujuan": "umum",
+  "judul": "Coba tempat atau rute jalan baru yang aman",
+  "stat": "disiplin",
+  "poin": 15,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "akhirpekan"
+ },
+ {
+  "tujuan": "umum",
+  "judul": "Minum segelas air",
+  "stat": "kesehatan",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "pulih"
+ },
+ {
+  "tujuan": "umum",
+  "judul": "Rapikan satu benda",
+  "stat": "disiplin",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "pulih"
+ },
+ {
+  "tujuan": "umum",
+  "judul": "Tarik napas pelan 1 menit",
+  "stat": "fokus",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "pulih"
+ },
+ {
+  "tujuan": "keluarga",
+  "judul": "Sapa anggota keluarga dengan hangat",
+  "stat": "percaya diri",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "keluarga",
+  "judul": "Ucapkan terima kasih kepada satu anggota keluarga",
+  "stat": "percaya diri",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "keluarga",
+  "judul": "Makan bersama atau mengobrol tanpa HP",
+  "stat": "fokus",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "keluarga",
+  "judul": "Bantu satu pekerjaan rumah tanpa diminta",
+  "stat": "disiplin",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "keluarga",
+  "judul": "Dengarkan cerita anggota keluarga sampai selesai",
+  "stat": "fokus",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "keluarga",
+  "judul": "Tanya kabar atau telepon keluarga",
+  "stat": "percaya diri",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "keluarga",
+  "judul": "Sampaikan satu pujian tulus di rumah",
+  "stat": "percaya diri",
+  "poin": 10,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "biasa"
+ },
+ {
+  "tujuan": "keluarga",
+  "judul": "Lakukan satu kegiatan bersama keluarga, walau lewat telepon",
+  "stat": "disiplin",
+  "poin": 30,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "boss"
+ },
+ {
+  "tujuan": "umum",
+  "judul": "Foto tempat tidur atau meja yang sudah rapi",
+  "stat": "disiplin",
+  "poin": 15,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "kamera",
+  "sensor": "kamera"
+ },
+ {
+  "tujuan": "umum",
+  "judul": "Foto minuman atau makanan sehatmu",
+  "stat": "kesehatan",
+  "poin": 15,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "kamera",
+  "sensor": "kamera"
+ },
+ {
+  "tujuan": "umum",
+  "judul": "Ucapkan kalimat positif tentang dirimu dengan lantang",
+  "stat": "percaya diri",
+  "poin": 15,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "mic",
+  "sensor": "mic"
+ },
+ {
+  "tujuan": "umum",
+  "judul": "Ceritakan rencanamu hari ini dengan suara jelas",
+  "stat": "percaya diri",
+  "poin": 15,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "mic",
+  "sensor": "mic"
+ },
+ {
+  "tujuan": "umum",
+  "judul": "Letakkan HP dan jangan disentuh selama 30 detik sambil fokus bernapas",
+  "stat": "fokus",
+  "poin": 15,
+  "nilai": [],
+  "untuk": [],
+  "jenis": "gyro",
+  "sensor": "gyro"
+ }
+]
