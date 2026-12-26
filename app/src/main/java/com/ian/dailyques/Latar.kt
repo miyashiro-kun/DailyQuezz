@@ -13,7 +13,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -40,7 +44,21 @@ fun Latar(isi: @Composable () -> Unit) {
         while (true) withFrameNanos { detik = (it - mulai) / 1_000_000_000f }
     }
 
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1C1645), Malam, Color(0xFF07131C))))) {
+    // Titik sentuh dan waktunya. Hanya mengamati, jadi tombol dan scroll tetap bekerja.
+    val percikan = remember { mutableStateListOf<Pair<Offset, Float>>() }
+    val sentuh = Modifier.pointerInput(bergerak) {
+        awaitPointerEventScope {
+            while (true) {
+                val e = awaitPointerEvent(PointerEventPass.Initial)
+                if (bergerak && e.type == PointerEventType.Press) {
+                    percikan.removeAll { detik - it.second > 0.6f }
+                    percikan.add(e.changes.first().position to detik)
+                }
+            }
+        }
+    }
+
+    Box(Modifier.fillMaxSize().then(sentuh).background(Brush.verticalGradient(listOf(Color(0xFF1C1645), Malam, Color(0xFF07131C))))) {
         // detik hanya dibaca saat menggambar, jadi layar tidak disusun ulang tiap frame.
         Canvas(Modifier.fillMaxSize()) {
             fun cahaya(warna: Color, pusat: Offset, radius: Float) = drawCircle(
@@ -60,5 +78,16 @@ fun Latar(isi: @Composable () -> Unit) {
             }
         }
         isi()
+        Canvas(Modifier.fillMaxSize()) {
+            percikan.forEach { (pusat, lahir) ->
+                val t = (detik - lahir) / 0.6f
+                if (t in 0f..1f) repeat(8) { i ->
+                    val sudut = i * PI.toFloat() / 4
+                    val jarak = (8 + 40 * t) * density
+                    drawCircle(listOf(Emas, Toska, Ungu)[i % 3].copy(alpha = 1f - t), 4 * density * (1f - t),
+                        pusat + Offset(cos(sudut) * jarak, sin(sudut) * jarak))
+                }
+            }
+        }
     }
 }

@@ -4,6 +4,13 @@ import android.app.Application
 import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.SharedPreferencesMigration
@@ -48,8 +55,27 @@ class Prefs(private val c: Context) {
 
 var perayaan by mutableIntStateOf(0)
 
+var teksXp by mutableStateOf("")
+
+// Angka XP yang melayang naik lalu memudar.
+@Composable
+private fun XpMelayang() {
+    if (teksXp.isEmpty()) return
+    val naik = remember(teksXp, perayaan) { Animatable(0f) }
+    LaunchedEffect(naik) { naik.animateTo(1f, tween(1500)); teksXp = "" }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(teksXp, color = Emas, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.displaySmall,
+            modifier = Modifier.graphicsLayer {
+                translationY = -200 * density * naik.value
+                alpha = 1f - naik.value * naik.value
+                scaleX = 0.8f + naik.value * 0.4f; scaleY = scaleX
+            })
+    }
+}
+
 @Composable
 fun Perayaan() {
+    XpMelayang()
     if (perayaan == 0) return
     key(perayaan) {
         KonfettiView(Modifier.fillMaxSize(), parties = listOf(
