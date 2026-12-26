@@ -15,6 +15,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 
@@ -38,14 +39,14 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 1)
         setContent {
             QuestTheme {
-                Surface(Modifier.fillMaxSize()) {
+                Latar { Surface(Modifier.fillMaxSize(), color = Color.Transparent, contentColor = Teks) {
                     var versi by remember { mutableIntStateOf(0) }
                     var tab by rememberSaveable { mutableIntStateOf(0) }
                     key(versi, today) {
                         if (store.hasProfile) Game(store, tab, { tab = it }) { versi++ }
                         else Onboarding(store) { versi++ }
                     }
-                }
+                } }
             }
         }
     }

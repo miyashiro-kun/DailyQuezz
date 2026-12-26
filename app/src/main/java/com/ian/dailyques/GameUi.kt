@@ -1,6 +1,10 @@
 package com.ian.dailyques
 
 import android.widget.Toast
+import androidx.compose.animation.*
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -26,7 +30,7 @@ import java.time.LocalDate
 fun Game(store: QuestStore, tab: Int, pilihTab: (Int) -> Unit, ubah: () -> Unit) {
     val menu = listOf("🏠" to "Beranda", "🗓️" to "Kalender", "📊" to "Statistik", "⚙️" to "Atur")
     Box(Modifier.fillMaxSize()) {
-        Scaffold(bottomBar = {
+        Scaffold(containerColor = Color.Transparent, contentColor = Teks, bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceVariant) {
                 menu.forEachIndexed { i, (ikon, nama) ->
                     NavigationBarItem(selected = tab == i, onClick = { pilihTab(i) },
@@ -34,11 +38,15 @@ fun Game(store: QuestStore, tab: Int, pilihTab: (Int) -> Unit, ubah: () -> Unit)
                 }
             }
         }) { jarak ->
-            key(tab) {
+            AnimatedContent(targetState = tab, label = "tab", transitionSpec = {
+                val arah = if (targetState > initialState) 1 else -1
+                (slideInHorizontally { it / 3 * arah } + fadeIn()) togetherWith
+                    (slideOutHorizontally { -it / 3 * arah } + fadeOut())
+            }) { halaman ->
                 Column(Modifier.fillMaxSize().padding(jarak).verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    when (tab) {
+                    when (halaman) {
                         0 -> if (store.hariKe > 30) Tamat(store, ubah) else Beranda(store, { pilihTab(3) }, ubah)
                         1 -> Kalender(store)
                         2 -> Statistik(store)
@@ -119,10 +127,18 @@ private fun Beranda(store: QuestStore, keAtur: () -> Unit, ubah: () -> Unit) {
     QuestAi(store, keAtur, ubah)
 }
 
+// Nomor quest yang terakhir tampil, supaya animasi hanya jalan saat quest berganti.
+private var kartuTerakhir = -1
+
 @Composable
 private fun KartuQuest(store: QuestStore, q: Quest, total: Int, ubah: () -> Unit) {
     val context = LocalContext.current
     val getar = LocalHapticFeedback.current
+    val masuk = remember { Animatable(if (kartuTerakhir == store.index) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        kartuTerakhir = store.index
+        masuk.animateTo(1f, spring(dampingRatio = 0.65f, stiffness = 200f))
+    }
     val tuntas = {
         getar.performHapticFeedback(HapticFeedbackType.LongPress)
         store.lanjut(q, true)
@@ -131,7 +147,10 @@ private fun KartuQuest(store: QuestStore, q: Quest, total: Int, ubah: () -> Unit
         Toast.makeText(context, "+${q.poin} XP ${q.stat}", Toast.LENGTH_SHORT).show()
         ubah()
     }
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceVariant,
+    Surface(Modifier.fillMaxWidth().graphicsLayer {
+        alpha = masuk.value.coerceIn(0f, 1f)
+        translationX = (1f - masuk.value) * size.width * 0.5f
+    }, shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceVariant,
         contentColor = MaterialTheme.colorScheme.onSurface, shadowElevation = 6.dp) {
         Column {
             CompositionLocalProvider(LocalContentColor provides Color.White) {
