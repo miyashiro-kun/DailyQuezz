@@ -146,15 +146,6 @@ class QuestStore @Inject constructor(@ApplicationContext private val context: Co
     // 3 quest pertama tiap kelompok langsung terbuka, berikutnya satu per 5 quest selesai.
     private fun syaratQuest(i: Int) = maxOf(0, i - 2) * 5
 
-    // Judul quest harian milik user beserta jumlah quest yang dibutuhkan untuk membukanya.
-    fun katalog(): List<Pair<String, Int>> {
-        val aktivitas = p.getString("aktivitas", "")!!
-        return listOf("umum", p.getString("tujuan", "disiplin")!!).flatMap { t ->
-            bank.filter { it.tujuan == t && it.jenis == "biasa" && it.cocok(aktivitas) }
-                .mapIndexed { i, q -> q.judul.replace("{n}", "…") to syaratQuest(i) }
-        }
-    }
-
     var pribadi: String
         get() = p.getString("pribadi", "")!!
         set(v) = p.edit().putString("pribadi", v.trim()).apply()

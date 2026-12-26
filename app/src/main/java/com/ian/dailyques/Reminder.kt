@@ -10,16 +10,27 @@ import java.util.concurrent.TimeUnit
 
 class Reminder(c: Context, w: WorkerParameters) : Worker(c, w) {
     override fun doWork(): Result {
-        val nm = applicationContext.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel("quest", "Pengingat quest", NotificationManager.IMPORTANCE_DEFAULT))
-        val buka = PendingIntent.getActivity(applicationContext, 0,
-            Intent(applicationContext, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        nm.notify(1, Notification.Builder(applicationContext, "quest")
-            .setSmallIcon(R.drawable.ic_fg)
-            .setContentTitle("Daily Quest").setContentText("Yuk cek quest hari ini!")
-            .setContentIntent(buka).setAutoCancel(true).build())
+        notifQuest(applicationContext, bunyi = true)
         return Result.success()
     }
+}
+
+// Menampilkan quest yang sedang aktif. Quest berikutnya tetap tersembunyi.
+fun notifQuest(c: Context, bunyi: Boolean) {
+    val store = QuestStore(c.applicationContext)
+    if (!store.hasProfile || !store.pengingat || store.hariKe > 30) return
+    val q = store.questHariIni().getOrNull(store.index)
+    val judul = if (q == null) "Semua quest hari ini tuntas" else "Quest: ${q.judul}"
+    val isi = if (q == null) "Sampai besok!" else "+${q.poin} XP ${q.stat}"
+    val nm = c.getSystemService(NotificationManager::class.java)
+    nm.createNotificationChannel(NotificationChannel("quest", "Pengingat quest", NotificationManager.IMPORTANCE_DEFAULT))
+    val buka = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+    nm.notify(1, Notification.Builder(c, "quest")
+        .setSmallIcon(R.drawable.ic_fg)
+        .setContentTitle(judul).setContentText(isi)
+        .setStyle(Notification.BigTextStyle().bigText("$judul\n$isi"))
+        .setOnlyAlertOnce(!bunyi)
+        .setContentIntent(buka).setAutoCancel(true).build())
 }
 
 private fun harian(c: Context, nama: String, jam: Int) {

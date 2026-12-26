@@ -1,59 +1,128 @@
-# Membuat sprite sheet pixel art: 4 frame 96x64 per adegan. Jalankan: python3 tools/pixel.py
+# Membuat sprite sheet pixel art: 4 frame 192x128 per adegan. Jalankan: python3 tools/pixel.py
 from PIL import Image, ImageDraw
 import random
 W,H=96,64
 INK=(34,24,40,255); SKIN=(242,188,140); SHADE=(204,138,100); HAIR=(122,62,38); HAIR2=(166,92,48)
 TUNIC=(52,126,96); TUNIC2=(34,92,74); PANTS=(74,66,112); BOOT=(96,58,40); GOLD=(244,190,60)
 
+def mix(a,b,t): return tuple(int(a[i]+(b[i]-a[i])*t) for i in range(3))
+def terang(c,n): return tuple(max(0,min(255,v+n)) for v in c[:3])+(255,)
+
+class S:
+    """Menggambar properti dengan koordinat 96x64 pada kanvas 192x128."""
+    def __init__(s,d): s.d=d
+    def __getattr__(s,nama):
+        def g(xy,*a,**k):
+            if isinstance(xy[0],(tuple,list)): xy=[(x*2,y*2) for x,y in xy]
+            else: xy=[v*2 for v in xy]
+            if nama=="point": x,y=xy; return s.d.rectangle([x,y,x+1,y+1],**k)
+            if "width" in k: k["width"]*=2
+            if nama=="rounded_rectangle": a=(a[0]*2,)
+            return getattr(s.d,nama)(xy,*a,**k)
+        return g
+
 def latar(malam,f):
-    im=Image.new("RGBA",(W,H)); d=ImageDraw.Draw(im); r=random.Random(7)
-    a,b=((26,24,66),(74,60,118)) if malam else ((96,164,224),(198,232,240))
-    for y in range(H):
-        t=min(1,(y//4*4)/44); d.line([(0,y),(W,y)],fill=tuple(int(a[i]+(b[i]-a[i])*t) for i in range(3)))
+    im=Image.new("RGBA",(192,128)); d=ImageDraw.Draw(im); r=random.Random(7)
+    atas,bawah=((20,18,56),(96,70,128)) if malam else ((78,142,214),(214,238,236))
+    for y in range(92):
+        for x in range(192):
+            t=y/92*9; i=int(t)+((t%1)>[0.2,0.7,0.95,0.45][(x%2)+(y%2)*2])
+            im.putpixel((x,y),mix(atas,bawah,min(1,i/9))+(255,))
     if malam:
-        for i in range(22): d.point((r.randrange(W),r.randrange(28)),fill=(255,244,190) if (i+f)%4 else (150,140,190))
-        d.ellipse([76,5,86,15],fill=(250,236,180)); d.ellipse([73,3,82,12],fill=a)
+        for i in range(60):
+            x,y=r.randrange(192),r.randrange(54); c=(255,244,190) if (i+f)%4 else (140,130,185)
+            d.point((x,y),fill=c)
+            if i%11==0: d.line([(x-2,y),(x+2,y)],fill=c); d.line([(x,y-2),(x,y+2)],fill=c)
+        d.ellipse([150,8,174,32],fill=(250,236,180))
+        for x,y,q in ((158,14,4),(165,23,3),(155,24,2)): d.ellipse([x,y,x+q,y+q],fill=(222,204,150))
     else:
-        for x,y in ((12,9),(62,15)):
-            x+=f
-            d.ellipse([x,y,x+12,y+5],fill="white"); d.ellipse([x+5,y-3,x+16,y+4],fill="white")
-    for px,py,c in ((18,22,(100,112,150)),(56,16,(84,96,138)),(88,26,(108,120,158))):
-        d.polygon([(px-30,48),(px,py),(px+30,48)],fill=c)
-        d.polygon([(px-7,py+6),(px,py),(px+7,py+6),(px+3,py+5),(px,py+8),(px-3,py+5)],fill=(236,242,250))
-    for x in (3,11,19,77,85,93):
-        top=28+r.randrange(7)
-        for k in range(4):
-            y=top+k*5; d.polygon([(x-3-k,y+7),(x,y),(x+3+k,y+7)],fill=(38,96,70) if k%2 else (30,80,62))
-    d.rectangle([0,50,W,H],fill=(96,158,70)); d.rectangle([0,50,W,51],fill=(148,200,86))
-    for _ in range(90): d.point((r.randrange(W),r.randrange(52,H)),fill=r.choice([(70,128,58),(132,186,80),(70,128,58),(240,226,120)]))
+        d.ellipse([158,8,176,26],fill=(255,236,150))
+        for x,y in ((20,18),(112,30),(76,8)):
+            x+=f*2
+            for dx,dy,w,h,c in ((0,4,24,11,(208,226,244)),(8,-3,20,15,(244,250,255)),(18,3,22,12,(244,250,255)),(5,3,26,9,(255,255,255))):
+                d.ellipse([x+dx,y+dy,x+dx+w,y+dy+h],fill=c)
+    for px,py,lebar,c in ((34,44,60,(128,140,180)),(150,50,56,(122,134,174)),(108,30,68,(96,108,152))):
+        if malam: c=mix(c,(30,24,70),0.45)
+        d.polygon([(px-lebar,96),(px,py),(px+lebar,96)],fill=c)
+        d.polygon([(px,py),(px+lebar,96),(px+lebar//4,96),(px+4,py+22),(px-3,py+12)],fill=mix(c,(30,30,70),0.28))
+        salju=(200,206,232) if malam else (240,246,252)
+        d.polygon([(px-13,py+13),(px,py),(px+13,py+13),(px+7,py+11),(px+3,py+18),(px-2,py+12),(px-7,py+16)],fill=salju)
+        for _ in range(45):
+            y=r.randrange(py+18,92); x=px+r.randrange(-(y-py),(y-py))*lebar//70
+            d.line([(x,y),(x+2,y+1)],fill=mix(c,(255,255,255),0.16))
+    for x in range(-4,200,11): d.ellipse([x-9,82+r.randrange(6),x+9,104],fill=(46,104,92))
+    for x,top in ((8,50),(24,62),(3,70),(40,74),(154,72),(170,54),(188,64)):
+        d.rectangle([x-2,92,x+1,101],fill=(84,56,44))
+        for k in range(5):
+            y=top+k*8; w=6+k*3
+            d.polygon([(x-w,y+13),(x,y),(x+w,y+13),(x+w//2,y+11),(x,y+14),(x-w//2,y+11)],fill=(40,108,74))
+            d.polygon([(x,y),(x+w,y+13),(x+w//2,y+11),(x,y+14)],fill=(26,78,66))
+            d.line([(x-w+3,y+11),(x-2,y+3)],fill=(84,150,82))
+    d.rectangle([0,99,192,128],fill=(92,154,68)); d.rectangle([0,99,192,101],fill=(160,210,90))
+    d.ellipse([34,100,158,122],fill=(178,146,98)); d.ellipse([42,101,150,117],fill=(198,168,114))
+    for _ in range(330):
+        x,y=r.randrange(192),r.randrange(102,128); c=im.getpixel((x,y))
+        d.line([(x,y),(x+r.choice((-1,0,1)),y-r.randrange(1,4))],fill=terang(c,r.choice((-28,24))))
+    for _ in range(16):
+        x,y=r.choice((r.randrange(4,36),r.randrange(156,188))),r.randrange(106,124)
+        d.line([(x,y),(x,y+3)],fill=(54,110,54))
+        for dx,dy in ((-1,0),(1,0),(0,-1),(0,1)): d.point((x+dx,y+dy),fill=r.choice(((250,250,250),(244,130,150),(250,210,70))))
+        d.point((x,y),fill=(250,190,50))
+    for x,y in ((30,112),(164,104),(140,122)):
+        d.ellipse([x,y,x+11,y+7],fill=(120,122,136)); d.ellipse([x+2,y+1,x+7,y+3],fill=(174,178,190))
+    if malam: im=Image.blend(im,Image.new("RGBA",im.size,(16,14,52,255)),0.2)
     return im
 
 def garis(layer):
-    a=layer.split()[3]; o=Image.new("RGBA",layer.size)
+    p=layer.load(); hasil=layer.copy(); q=hasil.load(); w,h=layer.size
+    ada=lambda x,y: 0<=x<w and 0<=y<h and p[x,y][3]>0
+    for y in range(h):
+        for x in range(w):
+            if not p[x,y][3]: continue
+            if not ada(x-2,y-2): q[x,y]=terang(p[x,y],30)
+            elif not ada(x+2,y+2) or not ada(x+3,y): q[x,y]=terang(p[x,y],-34)
+    a=hasil.split()[3]; o=Image.new("RGBA",layer.size)
     for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)):
         s=Image.new("L",layer.size); s.paste(a,(dx,dy)); o.paste(INK,(0,0),s)
-    o.alpha_composite(layer); return o
+    o.alpha_composite(hasil); return o
 
-def hero(d,x,y,tangan,kaki=0,tutup=False,mulut=False):
-    # x = tengah badan, y = puncak kepala
-    for s,geser in ((-1,kaki),(1,-kaki)):
-        fx=x+s*3+geser
-        d.line([(x+s*2,y+23),(fx,y+29)],fill=PANTS,width=3); d.rectangle([fx-2,y+29,fx+2,y+31],fill=BOOT)
-    d.polygon([(x-5,y+13),(x+5,y+13),(x+6,y+24),(x-6,y+24)],fill=TUNIC)
-    d.rectangle([x+2,y+14,x+4,y+23],fill=TUNIC2); d.line([(x-5,y+20),(x+5,y+20)],fill=BOOT); d.point((x,y+20),fill=GOLD)
-    d.ellipse([x-7,y,x+7,y+13],fill=SKIN)
-    d.pieslice([x-8,y-2,x+8,y+12],180,360,fill=HAIR); d.rectangle([x-8,y+4,x-6,y+8],fill=HAIR); d.rectangle([x+6,y+4,x+8,y+8],fill=HAIR)
-    d.line([(x-4,y),(x+1,y-1)],fill=HAIR2); d.polygon([(x-6,y+4),(x+1,y+4),(x-3,y+6)],fill=HAIR)
-    for e in (-3,3):
-        if tutup: d.line([(x+e-1,y+8),(x+e+1,y+8)],fill=INK)
-        else: d.rectangle([x+e,y+7,x+e,y+8],fill=INK)
-    d.line([(x-1,y+11),(x+1,y+11)],fill=SHADE)
-    if mulut: d.rectangle([x-1,y+10,x+1,y+12],fill=(130,50,60))
+def hero(prop,x,y,tangan,kaki=0,tutup=False,mulut=False):
+    d=prop.d; X,Y=x*2,y*2
+    for s,geser in ((-1,kaki*2),(1,-kaki*2)):
+        fx=X+s*6+geser
+        d.line([(X+s*4,Y+46),(fx,Y+58)],fill=PANTS,width=7); d.line([(X+s*4+2,Y+47),(fx+2,Y+56)],fill=(54,42,86),width=2)
+        d.rounded_rectangle([fx-5,Y+56,fx+5,Y+64],3,fill=BOOT); d.line([(fx-4,Y+57),(fx+4,Y+57)],fill=(190,140,90),width=2)
+        d.line([(fx-5,Y+63),(fx+5,Y+63)],fill=(50,30,24))
+    d.polygon([(X-10,Y+26),(X+10,Y+26),(X+13,Y+49),(X+4,Y+47),(X,Y+50),(X-4,Y+47),(X-13,Y+49)],fill=TUNIC)
+    d.polygon([(X+4,Y+28),(X+10,Y+27),(X+13,Y+48),(X+6,Y+47)],fill=TUNIC2)
+    d.line([(X-6,Y+42),(X-7,Y+47)],fill=TUNIC2); d.line([(X,Y+32),(X,Y+39)],fill=TUNIC2)
+    d.polygon([(X-5,Y+26),(X,Y+32),(X+5,Y+26)],fill=(232,226,200))
+    d.rectangle([X-11,Y+39,X+11,Y+42],fill=BOOT); d.rectangle([X-3,Y+38,X+3,Y+43],fill=GOLD); d.rectangle([X-1,Y+40,X+1,Y+41],fill=BOOT)
+    for e in (-15,15): d.ellipse([X+e-3,Y+13,X+e+3,Y+21],fill=SKIN); d.point((X+e,Y+17),fill=SHADE)
+    d.ellipse([X-14,Y,X+14,Y+27],fill=SKIN)
+    d.pieslice([X-17,Y-5,X+17,Y+24],180,360,fill=HAIR)
+    for s in (-1,1): d.polygon([(X+s*16,Y+8),(X+s*10,Y+9),(X+s*13,Y+19),(X+s*16,Y+16)],fill=HAIR)
+    d.polygon([(X-13,Y+8),(X-9,Y+14),(X-6,Y+9),(X-2,Y+13),(X+2,Y+8),(X+9,Y+12),(X+13,Y+8),(X+8,Y+5),(X-8,Y+5)],fill=HAIR)
+    d.polygon([(X-3,Y-3),(X+3,Y-9),(X+4,Y-3)],fill=HAIR)
+    for gx,gy in ((-11,3),(-4,-1),(3,1),(9,4)): d.line([(X+gx,Y+gy+4),(X+gx+5,Y+gy)],fill=HAIR2)
+    for e in (-6,6):
+        d.line([(X+e-3,Y+13),(X+e+2,Y+13)],fill=HAIR)
+        if tutup: d.line([(X+e-3,Y+17),(X+e,Y+18),(X+e+2,Y+17)],fill=INK)
+        else:
+            d.rectangle([X+e-2,Y+15,X+e+2,Y+19],fill="white"); d.rectangle([X+e-1,Y+15,X+e+1,Y+19],fill=(70,100,140))
+            d.rectangle([X+e-1,Y+16,X+e,Y+18],fill=INK); d.point((X+e-1,Y+15),fill="white")
+        d.rectangle([X+e+(-4 if e<0 else 1),Y+20,X+e+(-1 if e<0 else 4),Y+21],fill=(240,140,120))
+    d.point((X,Y+20),fill=SHADE)
+    if mulut: d.ellipse([X-3,Y+21,X+3,Y+26],fill=(130,50,60)); d.line([(X-1,Y+25),(X+1,Y+25)],fill=(230,120,120))
+    else: d.line([(X-3,Y+22),(X-1,Y+23),(X+1,Y+23),(X+3,Y+22)],fill=(150,80,70))
     for s,(hx,hy) in zip((-1,1),tangan):
-        d.line([(x+s*5,y+15),(x+hx,y+hy)],fill=TUNIC2,width=3); d.ellipse([x+hx-1,y+hy-1,x+hx+1,y+hy+1],fill=SKIN)
+        bahu=(X+s*9,Y+30); ujung=(X+hx*2,Y+hy*2); siku=((bahu[0]+ujung[0])//2+s*3,(bahu[1]+ujung[1])//2)
+        d.line([bahu,siku],fill=TUNIC2,width=7); d.line([siku,ujung],fill=SKIN,width=5); d.ellipse([siku[0]-3,siku[1]-3,siku[0]+3,siku[1]+3],fill=TUNIC2)
+        d.ellipse([ujung[0]-4,ujung[1]-4,ujung[0]+4,ujung[1]+4],fill=SKIN); d.line([(ujung[0]-2,ujung[1]+1),(ujung[0]+2,ujung[1]+1)],fill=SHADE)
 
 def adegan(n,f):
-    bg=latar(n=="tidur",f); c=Image.new("RGBA",(W,H)); d=ImageDraw.Draw(c)
+    bg=latar(n=="tidur",f); c=Image.new("RGBA",(192,128)); d=S(ImageDraw.Draw(c))
+    if n!="tidur": ImageDraw.Draw(bg).ellipse([70,112,122,122],fill=(120,100,70))
     b=(0,1,0,1)[f]; x,y=48,23+b; samping=[(-9,22),(9,22)]
     if n=="angkat":
         h=(14,6,-5,6)[f]; hero(d,x,23,[(-11,h),(11,h)],mulut=f==2)
@@ -102,6 +171,6 @@ def adegan(n,f):
 
 NAMA=["angkat","jalan","baca","minum","sapu","sapa","napas","koin","tidur"]
 for n in NAMA:
-    s=Image.new("RGBA",(W*4,H))
-    for f in range(4): s.paste(adegan(n,f),(W*f,0))
+    s=Image.new("RGBA",(768,128))
+    for f in range(4): s.paste(adegan(n,f),(192*f,0))
     s.save(f"app/src/main/assets/pixel/{n}.png")

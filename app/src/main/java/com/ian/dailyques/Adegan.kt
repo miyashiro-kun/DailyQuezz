@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
@@ -32,7 +33,7 @@ fun namaAdegan(judul: String): String {
 }
 
 @Composable
-fun Adegan(judul: String) {
+fun Adegan(judul: String, modifier: Modifier = Modifier.fillMaxWidth().aspectRatio(1.5f)) {
     val context = LocalContext.current
     val nama = namaAdegan(judul)
     val gambar = remember(nama) {
@@ -49,6 +50,6 @@ fun Adegan(judul: String) {
     Image(
         BitmapPainter(gambar, IntOffset(lebar * frame, 0), IntSize(lebar, gambar.height), FilterQuality.None),
         contentDescription = judul,
-        modifier = Modifier.fillMaxWidth().aspectRatio(1.5f)
+        modifier = modifier, contentScale = ContentScale.Crop
     )
 }

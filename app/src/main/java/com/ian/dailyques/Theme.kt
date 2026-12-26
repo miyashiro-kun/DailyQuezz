@@ -8,23 +8,22 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 
 // Palet papan quest: ungu malam, emas untuk XP, hijau zamrud untuk progres.
+val Arang = Color(0xFF1B2130)
+val Lime = Color(0xFFB8F23C)
 private val Terang = lightColorScheme(
-    primary = Color(0xFF4B3A9B), onPrimary = Color.White,
-    primaryContainer = Color(0xFFE4DEFF), onPrimaryContainer = Color(0xFF17005C),
-    secondaryContainer = Color(0xFFC9F2DD), onSecondaryContainer = Color(0xFF00210F),
-    tertiaryContainer = Color(0xFFFFDF8E), onTertiaryContainer = Color(0xFF261A00),
-    background = Color(0xFFF6F4FF), surface = Color(0xFFF6F4FF))
+    primary = Color(0xFF2F6B3F), onPrimary = Color.White,
+    primaryContainer = Color(0xFFDFF5C8), onPrimaryContainer = Color(0xFF10250F),
+    secondaryContainer = Color(0xFFD5EFE4), onSecondaryContainer = Color(0xFF0B2419),
+    background = Color(0xFFF2F6EF), surface = Color(0xFFF2F6EF), surfaceVariant = Color.White)
 private val Gelap = darkColorScheme(
-    primary = Color(0xFFC8BFFF), onPrimary = Color(0xFF231066),
-    primaryContainer = Color(0xFF372785), onPrimaryContainer = Color(0xFFE4DEFF),
-    secondaryContainer = Color(0xFF135238), onSecondaryContainer = Color(0xFFC9F2DD),
-    tertiaryContainer = Color(0xFF5C4300), onTertiaryContainer = Color(0xFFFFDF8E),
-    background = Color(0xFF151229), surface = Color(0xFF151229))
+    primary = Lime, onPrimary = Arang,
+    primaryContainer = Color(0xFF2E4A24), onPrimaryContainer = Color(0xFFDFF5C8),
+    background = Color(0xFF121712), surface = Color(0xFF121712), surfaceVariant = Color(0xFF1F2620))
 
 @Composable
 fun QuestTheme(content: @Composable () -> Unit) {
     val dasar = Typography()
-    val judul = { s: androidx.compose.ui.text.TextStyle -> s.copy(fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold) }
+    val judul = { s: androidx.compose.ui.text.TextStyle -> s.copy(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Light) }
     MaterialTheme(
         colorScheme = if (isSystemInDarkTheme()) Gelap else Terang,
         typography = dasar.copy(headlineMedium = judul(dasar.headlineMedium), titleLarge = judul(dasar.titleLarge)),
