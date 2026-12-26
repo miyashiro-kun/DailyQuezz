@@ -1,4 +1,6 @@
 plugins {
+    id("com.google.dagger.hilt.android")
+    id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -22,6 +24,14 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
+    implementation("com.google.dagger:hilt-android:2.52")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
+    implementation("nl.dionsegijn:konfetti-compose:2.0.4")
+    implementation("com.airbnb.android:lottie-compose:6.6.2")
+    implementation("com.kizitonwose.calendar:compose:2.6.1")
+    implementation("com.patrykandpatrick.vico:compose-m3:2.0.0")
+    ksp("com.google.dagger:hilt-compiler:2.52")
     implementation("androidx.room:room-runtime:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
     implementation("androidx.work:work-runtime-ktx:2.10.0")

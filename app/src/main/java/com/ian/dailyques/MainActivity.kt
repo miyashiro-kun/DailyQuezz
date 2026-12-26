@@ -1,6 +1,8 @@
 package com.ian.dailyques
 
 import android.os.Build
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import android.os.Bundle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -17,7 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject lateinit var store: QuestStore
     private var today by mutableStateOf(LocalDate.now())
 
     override fun onResume() {
@@ -27,20 +31,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val store = QuestStore(this)
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 1)
         setContent {
             QuestTheme {
                 Surface(Modifier.fillMaxSize()) {
                     var versi by remember { mutableIntStateOf(0) }
-                    Column(
-                        Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        key(versi, today) {
-                            if (store.hasProfile) Game(store) { versi++ }
-                            else Onboarding(store) { versi++ }
-                        }
+                    key(versi, today) {
+                        if (store.hasProfile) Game(store) { versi++ }
+                        else Column(
+                            Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) { Onboarding(store) { versi++ } }
                     }
                 }
             }
@@ -83,88 +84,6 @@ fun Pilihan(opsi: List<Pair<String, String>>, dipilih: String, pilih: (String) -
 }
 
 @Composable
-fun Game(store: QuestStore, ubah: () -> Unit) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
-    if (store.hariKe > 30) {
-        Text("Season 1 selesai!", style = MaterialTheme.typography.headlineMedium)
-        Text("Kamu aktif ${store.hariAktif()} dari 30 hari.")
-        STATS.forEach { Text("$it: ${store.poin(it)} poin") }
-        Button(onClick = { store.reset(); ubah() }) { Text("Mulai lagi (poin direset)") }
-        return
-    }
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf("Quest", "Kalender", "Rekap", "Unlock").forEachIndexed { i, nama ->
-            FilterChip(selected = tab == i, onClick = { tab = i }, label = { Text(nama) })
-        }
-    }
-    if (tab == 3) {
-        store.daftarKunci().forEach { k ->
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("${if (k.terbuka) "🔓" else "🔒"} ${k.nama}", style = MaterialTheme.typography.titleMedium)
-                    Text("${k.syarat} (${minOf(k.kini, k.target)}/${k.target})")
-                    LinearProgressIndicator(progress = { minOf(k.kini, k.target) / k.target.toFloat() },
-                        modifier = Modifier.fillMaxWidth())
-                }
-            }
-        }
-        Text("Quest harian", style = MaterialTheme.typography.titleLarge)
-        val selesai = store.logs().size
-        store.katalog().forEach { (judul, syarat) ->
-            Text(if (selesai >= syarat) "🔓 $judul" else "🔒 $judul (selesaikan $syarat quest, $selesai/$syarat)")
-        }
-        return
-    }
-    if (tab == 1) { Kalender(store); return }
-    if (tab == 2) { Rekap(store, ubah); return }
-    KharismaMeter(store)
-    val (streak, nyawa) = store.streak()
-    Text("Streak $streak hari, nyawa cadangan $nyawa")
-    val quests = store.questHariIni()
-    Text("Hari ${store.hariKe} / 30", style = MaterialTheme.typography.headlineMedium)
-    val q = quests.getOrNull(store.index)
-    if (q == null) {
-        Text("Semua quest hari ini sudah dilalui. Sampai besok!")
-    } else {
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(20.dp)) {
-                Text("Quest ${store.index + 1} dari ${quests.size}")
-                Text(q.judul, style = MaterialTheme.typography.titleLarge)
-                Text("+${q.poin} ${q.stat}")
-            }
-        }
-        val tuntas = { store.lanjut(q, true); ubah() }
-        if (q.sensor.isEmpty()) Button(onClick = tuntas) { Text("Quest selesai") }
-        else key(store.index) { SensorQuest(q.sensor, tuntas) }
-        TextButton(onClick = { store.lanjut(q, false); ubah() }) { Text("Lewati") }
-    }
-    HorizontalDivider()
-    STATS.forEach {
-        Text("$it: level ${store.poin(it) / 100 + 1} (${store.poin(it)} poin)")
-        LinearProgressIndicator(progress = { store.poin(it) % 100 / 100f }, modifier = Modifier.fillMaxWidth())
-    }
-}
-
-@Composable
-fun Kalender(store: QuestStore) {
-    val jumlah = store.logs().groupingBy { it.tanggal }.eachCount()
-    Text("Angka bawah: quest selesai")
-    (1..30).chunked(5).forEach { baris ->
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            baris.forEach { h ->
-                val n = jumlah[store.mulai.plusDays(h - 1L).toString()] ?: 0
-                val warna = when {
-                    n > 0 -> MaterialTheme.colorScheme.primaryContainer
-                    h < store.hariKe -> MaterialTheme.colorScheme.errorContainer
-                    else -> MaterialTheme.colorScheme.surfaceVariant
-                }
-                Text("H$h\n$n", Modifier.weight(1f).background(warna).padding(8.dp), color = MaterialTheme.colorScheme.contentColorFor(warna))
-            }
-        }
-    }
-}
-
-@Composable
 fun Rekap(store: QuestStore, ubah: () -> Unit) {
     val minggu = (store.hariKe - 1) / 7
     val awal = store.mulai.plusDays(minggu * 7L).toString()
@@ -181,6 +100,7 @@ fun Rekap(store: QuestStore, ubah: () -> Unit) {
     Button(onClick = { store.pribadi = teks; tersimpan = true }) {
         Text(if (tersimpan) "Tersimpan, muncul di daftar berikutnya" else "Simpan quest")
     }
+    GrafikMinggu(store)
     var aktif by remember { mutableStateOf(store.pengingat) }
     Button(onClick = { aktif = !aktif; store.aturPengingat(aktif) }) {
         Text(if (aktif) "Matikan pengingat" else "Nyalakan pengingat")
