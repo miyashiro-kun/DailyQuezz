@@ -246,9 +246,22 @@ class QuestStore(private val context: Context) {
 
     val sudahPakaiAi get() = p.getString("aiTgl", "") == LocalDate.now().toString()
 
+    // Cerita yang jadi tujuan aktif. Kosong berarti tidak ada.
+    var ceritaAktif: String
+        get() = p.getString("aiCerita", "")!!
+        set(v) = p.edit().putString("aiCerita", v.trim()).apply()
+
+    // Judul quest AI terakhir, supaya Gemma tidak mengulanginya.
+    val riwayatAi get() = p.getString("aiRiwayat", "")!!.lines().filter { it.isNotBlank() }
+
+    // Paling banyak 3 quest AI per hari. Yang belum dikerjakan diganti, yang sudah lewat tetap dihitung.
     fun tambahQuestAi(baru: List<Quest>) {
-        val semua = questHariIni() + baru
-        p.edit().putString("quests", Json.encodeToString(semua)).putString("aiTgl", LocalDate.now().toString()).apply()
+        val lama = questHariIni()
+        val tetap = lama.filterIndexed { i, q -> i < index || q.kategori != "ai" }
+        val tambah = baru.take((3 - tetap.count { it.kategori == "ai" }).coerceAtLeast(0))
+        p.edit().putString("quests", Json.encodeToString(tetap + tambah))
+            .putString("aiTgl", LocalDate.now().toString())
+            .putString("aiRiwayat", (riwayatAi + tambah.map { it.judul }).takeLast(15).joinToString("\n")).apply()
     }
 
     var pribadi: String
