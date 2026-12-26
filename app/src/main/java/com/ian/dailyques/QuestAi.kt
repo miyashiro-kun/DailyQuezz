@@ -9,6 +9,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 private val BAHAYA = listOf("bunuh diri", "ingin mati", "mau mati", "akhiri hidup", "menyakiti diri", "lukai diri")
@@ -22,16 +25,25 @@ private fun urai(teks: String): List<Quest> = teks.lines().mapNotNull { baris ->
     if (judul.length in 5..80 && stat in STATS) Quest(judul, stat, 10, kategori = "ai") else null
 }.take(3)
 
+// Disimpan di luar layar supaya tidak hilang saat pindah tab atau layar dibangun ulang.
+private object SesiAi {
+    var buka by mutableStateOf(false)
+    var cerita by mutableStateOf("")
+    var usul by mutableStateOf(emptyList<Quest>())
+    var pesan by mutableStateOf("")
+    var sibuk by mutableStateOf(false)
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+}
+
 @Composable
 fun QuestAi(store: QuestStore, keAtur: () -> Unit, ubah: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     var siap by remember { mutableStateOf(false) }
-    var buka by remember { mutableStateOf(false) }
-    var cerita by remember { mutableStateOf("") }
-    var usul by remember { mutableStateOf(emptyList<Quest>()) }
-    var pesan by remember { mutableStateOf("") }
-    var sibuk by remember { mutableStateOf(false) }
+    var buka by SesiAi::buka
+    var cerita by SesiAi::cerita
+    var usul by SesiAi::usul
+    var pesan by SesiAi::pesan
+    var sibuk by SesiAi::sibuk
 
     LaunchedEffect(Unit) {
         Model.kemajuan(context) // memindahkan unduhan yang sudah selesai
@@ -61,9 +73,9 @@ fun QuestAi(store: QuestStore, keAtur: () -> Unit, ubah: () -> Unit) {
                         sibuk = true
                         pesan = "Gemma sedang menyusun quest, bisa sampai satu menit..."
                         val batasan = if (store.tujuan == "fit" && store.terbatas == "ya") "Jangan sarankan olahraga. " else ""
-                        scope.launch {
+                        SesiAi.scope.launch {
                             try {
-                                usul = urai(Gemma.tanya(context,
+                                usul = urai(Gemma.tanya(context.applicationContext,
                                     "Buat 3 quest harian ringan dan aman dalam bahasa Indonesia, masing-masing maksimal 15 menit. " +
                                     "Jangan sarankan diet, puasa, obat, olahraga berat, atau hal berisiko. " + batasan +
                                     "Format tiap baris: judul|stat. Stat hanya salah satu: disiplin, fokus, percaya diri, kesehatan. " +
@@ -85,7 +97,12 @@ fun QuestAi(store: QuestStore, keAtur: () -> Unit, ubah: () -> Unit) {
         if (pesan.isNotEmpty()) Text(pesan)
         if (usul.isNotEmpty() && !store.sudahPakaiAi) {
             usul.forEach { Text("${IKON[it.stat]}  ${it.judul}") }
-            Button(onClick = { store.tambahQuestAi(usul); ubah() }) { Text("Tambahkan ke hari ini") }
+            Button(onClick = {
+                store.tambahQuestAi(usul)
+                // Bersihkan isian supaya besok mulai dari kosong.
+                usul = emptyList(); cerita = ""; pesan = ""; buka = false
+                ubah()
+            }) { Text("Tambahkan ke hari ini") }
         }
     }
 }
