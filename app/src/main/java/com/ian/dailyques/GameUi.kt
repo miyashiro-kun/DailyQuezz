@@ -106,7 +106,7 @@ private fun Papan(store: QuestStore, ubah: () -> Unit) {
             Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Quest ${store.index + 1} dari ${quests.size}")
-                Text(IKON[q.stat] ?: "⭐", style = MaterialTheme.typography.displayMedium)
+                Adegan(q.judul)
                 Text(q.judul, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                 Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = MaterialTheme.shapes.small) {
                     Text("+${q.poin} XP ${q.stat}", Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
