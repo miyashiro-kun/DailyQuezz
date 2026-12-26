@@ -34,6 +34,7 @@ class MainActivity : ComponentActivity() {
         // Ikon status bar tetap terang karena latar aplikasi selalu gelap.
         val bar = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         enableEdgeToEdge(bar, bar)
+        if (store.hasProfile && store.pengingat) jadwalkanDadakan(applicationContext)
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 1)
         setContent {
             QuestTheme {

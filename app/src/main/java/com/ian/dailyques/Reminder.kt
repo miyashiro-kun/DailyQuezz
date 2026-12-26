@@ -10,7 +10,15 @@ import java.util.concurrent.TimeUnit
 
 class Reminder(c: Context, w: WorkerParameters) : Worker(c, w) {
     override fun doWork(): Result {
-        notifQuest(applicationContext, bunyi = true)
+        val tes = inputData.getBoolean("tes", false)
+        if (!tes) notifQuest(applicationContext, bunyi = true)
+        val store = QuestStore(applicationContext)
+        if (!tes && (!store.hasProfile || !store.pengingat || store.hariKe > 30)) return Result.success()
+        val q = store.questHariIni().getOrNull(store.index)
+        if (q != null) popupMelayang(applicationContext, IKON[q.stat] ?: "⭐", "Quest baru! +${q.poin} XP",
+            q.judul, 0xFFFFC857.toInt(), paksa = tes)
+        else if (tes) popupMelayang(applicationContext, "🏆", "Popup berhasil!", "Semua quest hari ini tuntas.",
+            0xFFFFC857.toInt(), paksa = true)
         return Result.success()
     }
 }
@@ -24,9 +32,9 @@ fun notifQuest(c: Context, bunyi: Boolean) {
     val judul = if (q == null) "Semua quest hari ini tuntas" else "Quest: ${q.judul}"
     val isi = if (q == null) "Sampai besok!" else "+${q.poin} XP ${q.stat}"
     val nm = c.getSystemService(NotificationManager::class.java)
-    nm.createNotificationChannel(NotificationChannel("quest", "Pengingat quest", NotificationManager.IMPORTANCE_DEFAULT))
+    nm.createNotificationChannel(NotificationChannel("quest_popup", "Pengingat quest", NotificationManager.IMPORTANCE_HIGH))
     val buka = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-    nm.notify(1, Notification.Builder(c, "quest")
+    nm.notify(1, Notification.Builder(c, "quest_popup")
         .setSmallIcon(R.drawable.ic_mono)
         .setContentTitle(judul).setContentText(isi)
         .setStyle(Notification.BigTextStyle().bigText("$judul\n$isi"))
@@ -45,6 +53,7 @@ private fun harian(c: Context, nama: String, jam: Int) {
 
 // Pagi saat jam bangun, malam satu jam sebelum tidur.
 fun jadwalkan(c: Context, bangun: Int, tidur: Int) {
+    jadwalkanDadakan(c)
     harian(c, "pagi", bangun)
     harian(c, "malam", (tidur + 23) % 24)
 }
@@ -52,6 +61,7 @@ fun jadwalkan(c: Context, bangun: Int, tidur: Int) {
 fun jadwalkanAktif(c: Context, jam: Int) = harian(c, "aktif", jam)
 
 fun batalkan(c: Context) {
+    WorkManager.getInstance(c).cancelUniqueWork("dadakan")
     WorkManager.getInstance(c).cancelUniqueWork("aktif")
     WorkManager.getInstance(c).cancelUniqueWork("pagi")
     WorkManager.getInstance(c).cancelUniqueWork("malam")

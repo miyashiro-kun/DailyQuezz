@@ -1,5 +1,13 @@
 package com.ian.dailyques
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import android.widget.Toast
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.workDataOf
+import java.util.concurrent.TimeUnit
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -53,9 +61,25 @@ fun Atur(store: QuestStore, ubah: () -> Unit) {
             }
             Switch(checked = aktif, onCheckedChange = { aktif = it; store.aturPengingat(it) })
         }
+        TombolPopup()
     }
 
     KartuModel()
+}
+
+@Composable
+private fun TombolPopup() {
+    val context = LocalContext.current
+    FilledTonalButton(modifier = Modifier.fillMaxWidth(), onClick = {
+        if (!Settings.canDrawOverlays(context)) {
+            context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:" + context.packageName)))
+        } else {
+            WorkManager.getInstance(context).enqueue(OneTimeWorkRequestBuilder<Reminder>()
+                .setInitialDelay(5, TimeUnit.SECONDS).setInputData(workDataOf("tes" to true)).build())
+            Toast.makeText(context, "Tekan home, popup muncul sebentar lagi", Toast.LENGTH_LONG).show()
+        }
+    }) { Text("Coba popup di home screen") }
 }
 
 @Composable
