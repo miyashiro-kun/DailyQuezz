@@ -32,18 +32,17 @@ fun warnaStat(stat: String): List<Color> {
 
 @Composable
 fun Kartu(modifier: Modifier = Modifier.fillMaxWidth(), isi: @Composable ColumnScope.() -> Unit) {
-    Surface(modifier, shape = RoundedCornerShape(20.dp), border = BorderStroke(2.dp, Tepi), color = MaterialTheme.colorScheme.surfaceVariant,
-        contentColor = MaterialTheme.colorScheme.onSurface) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = isi)
+    CompositionLocalProvider(LocalContentColor provides Teks) {
+        Column(modifier.hiasKartu(Ungu, hidup = false).padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp), content = isi)
     }
 }
 
-// Kartu berwarna. Teks di dalamnya selalu putih, di tema terang maupun gelap.
+// Kartu berwarna dengan kilau bergerak. warna.last() dipakai sebagai aksen.
 @Composable
 fun KartuGradasi(warna: List<Color>, modifier: Modifier = Modifier.fillMaxWidth(), isi: @Composable ColumnScope.() -> Unit) {
     CompositionLocalProvider(LocalContentColor provides Color.White) {
-        Column(modifier.clip(RoundedCornerShape(20.dp)).background(Panel)
-            .border(2.dp, warna.last(), RoundedCornerShape(20.dp)).padding(18.dp),
+        Column(modifier.hiasKartu(warna.last(), hidup = true).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp), content = isi)
     }
 }

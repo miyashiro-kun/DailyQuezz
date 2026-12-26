@@ -1,10 +1,14 @@
 package com.ian.dailyques
 
-import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animate
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -144,23 +148,34 @@ private fun KartuQuest(store: QuestStore, q: Quest, total: Int, ubah: () -> Unit
         store.lanjut(q, true)
         perayaan++
         notifQuest(context, bunyi = false)
-        Toast.makeText(context, "+${q.poin} XP ${q.stat}", Toast.LENGTH_SHORT).show()
+        teksXp = "+${q.poin} XP ${q.stat}"
         ubah()
     }
-    Surface(Modifier.fillMaxWidth().graphicsLayer {
+    val lewati = { store.lanjut(q, false); notifQuest(context, bunyi = false); ubah() }
+    // Geser kanan untuk selesai, kiri untuk lewati. Quest bersensor tidak bisa diselesaikan lewat geser.
+    var geser by remember { mutableFloatStateOf(0f) }
+    var lebar by remember { mutableIntStateOf(1) }
+    val tarik = rememberDraggableState { geser += it }
+    Surface(Modifier.fillMaxWidth().onSizeChanged { lebar = it.width }
+        .draggable(tarik, Orientation.Horizontal, onDragStopped = {
+            if (geser > lebar * 0.35f && q.sensor.isEmpty()) tuntas()
+            else if (geser < -lebar * 0.35f) lewati()
+            else animate(geser, 0f, animationSpec = spring(dampingRatio = 0.55f)) { nilai, _ -> geser = nilai }
+        })
+        .graphicsLayer {
         alpha = masuk.value.coerceIn(0f, 1f)
-        translationX = (1f - masuk.value) * size.width * 0.5f
-    }, shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceVariant,
-        contentColor = MaterialTheme.colorScheme.onSurface, shadowElevation = 6.dp) {
-        Column {
+        translationX = (1f - masuk.value) * size.width * 0.5f + geser
+        rotationZ = geser / size.width * 8f
+    }, shape = BentukKartu, color = Panel, contentColor = Teks, shadowElevation = 10.dp) {
+        Column(Modifier.hiasKartu(warnaStat(q.stat).last(), hidup = true)) {
             CompositionLocalProvider(LocalContentColor provides Color.White) {
-                Column(Modifier.fillMaxWidth().background(warnaStat(q.stat).first()).padding(18.dp),
+                Column(Modifier.fillMaxWidth().padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Lencana("QUEST ${store.index + 1}/$total")
                         Lencana("+${q.poin} XP", Lime, Arang)
                     }
-                    Text(IKON[q.stat] ?: "⭐", style = MaterialTheme.typography.displaySmall)
+                    Lambang(IKON[q.stat] ?: "⭐", warnaStat(q.stat).last())
                     Text(q.judul, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                     Bar(store.index.toFloat() / total, Color.White, Color.White.copy(alpha = 0.25f))
                 }
@@ -171,9 +186,11 @@ private fun KartuQuest(store: QuestStore, q: Quest, total: Int, ubah: () -> Unit
                     Text("Quest selesai")
                 } else key(store.index) { SensorQuest(q.sensor, q.judul, tuntas) }
                 if (q.sensor.isEmpty() && "jalan" in q.judul.lowercase()) key(store.index) { CekLangkah(q.judul, tuntas) }
-                TextButton(onClick = { store.lanjut(q, false); notifQuest(context, bunyi = false); ubah() }) {
+                TextButton(onClick = lewati) {
                     Text("Lewati")
                 }
+                Text(if (q.sensor.isEmpty()) "Geser kartu: kanan selesai, kiri lewati" else "Geser kartu ke kiri untuk lewati",
+                    style = MaterialTheme.typography.bodySmall)
             }
         }
     }
